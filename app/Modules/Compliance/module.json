@@ -1,0 +1,8 @@
+{
+  "id": "compliance",
+  "name": "Compliance",
+  "dependencies": [],
+  "capabilities": [
+    "compliance"
+  ]
+}

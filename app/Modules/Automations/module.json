@@ -1,0 +1,8 @@
+{
+  "id": "automations",
+  "name": "Automations",
+  "dependencies": [],
+  "capabilities": [
+    "automations"
+  ]
+}

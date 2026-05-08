@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@source '../../app/Modules/**/Frontend/**/*.tsx';
+@source '../js/**/*.tsx';
+:root { color-scheme: dark; }

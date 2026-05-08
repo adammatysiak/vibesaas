@@ -1,0 +1,8 @@
+{
+  "id": "customfields",
+  "name": "CustomFields",
+  "dependencies": [],
+  "capabilities": [
+    "customfields"
+  ]
+}

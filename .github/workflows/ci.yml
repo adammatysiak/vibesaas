@@ -1,0 +1,30 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_DB: vibesaas, POSTGRES_USER: vibesaas, POSTGRES_PASSWORD: secret }
+        ports: ['5432:5432']
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: intl, pdo_pgsql, redis, pcntl, posix }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+      - run: php artisan openapi:export
+      - run: vendor/bin/phpstan analyse --memory-limit=1G
+      - run: vendor/bin/pint --test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: php artisan serve --host=127.0.0.1 --port=8000 &
+      - run: npx playwright test

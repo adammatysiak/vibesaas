@@ -1,0 +1,8 @@
+{
+  "id": "aihub",
+  "name": "AiHub",
+  "dependencies": [],
+  "capabilities": [
+    "aihub"
+  ]
+}

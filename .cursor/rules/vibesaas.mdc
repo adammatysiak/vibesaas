@@ -1,0 +1,5 @@
+---
+description: vibesaas Laravel module conventions
+alwaysApply: true
+---
+Read `.ai/pre-prompt.md` before editing. Use `laravel/ai` SDK for runtime AI.

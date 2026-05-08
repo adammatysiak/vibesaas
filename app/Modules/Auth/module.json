@@ -1,0 +1,8 @@
+{
+  "id": "auth",
+  "name": "Auth",
+  "dependencies": [],
+  "capabilities": [
+    "auth"
+  ]
+}

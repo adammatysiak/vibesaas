@@ -1,0 +1,8 @@
+{
+  "id": "webhooks",
+  "name": "Webhooks",
+  "dependencies": [],
+  "capabilities": [
+    "webhooks"
+  ]
+}

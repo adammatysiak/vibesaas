@@ -1,0 +1,8 @@
+{
+  "id": "helpdesk",
+  "name": "Helpdesk",
+  "dependencies": [],
+  "capabilities": [
+    "helpdesk"
+  ]
+}

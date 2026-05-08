@@ -1,0 +1,8 @@
+{
+  "id": "oms",
+  "name": "Oms",
+  "dependencies": [],
+  "capabilities": [
+    "oms"
+  ]
+}

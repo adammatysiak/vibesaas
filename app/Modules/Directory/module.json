@@ -1,0 +1,8 @@
+{
+  "id": "directory",
+  "name": "Directory",
+  "dependencies": [],
+  "capabilities": [
+    "directory"
+  ]
+}
