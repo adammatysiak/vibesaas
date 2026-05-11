@@ -2,25 +2,40 @@
 
 namespace App\Console\Commands;
 
+use App\Core\Events\OutboxDispatcher;
 use App\Jobs\DrainOutboxEvent;
 use App\Modules\Webhooks\Models\OutboxEvent;
 use Illuminate\Console\Command;
 
 class OutboxDrainCommand extends Command
 {
-    protected $signature = 'outbox:drain {--limit=100}';
+    protected $signature = 'outbox:drain {--limit=100} {--sync : Drain synchronously instead of queueing jobs}';
 
-    protected $description = 'Queue pending outbox events for delivery.';
+    protected $description = 'Drain pending outbox events onto the event bus.';
 
-    public function handle(): int
+    public function handle(OutboxDispatcher $dispatcher): int
     {
-        OutboxEvent::query()
-            ->where('status', 'pending')
-            ->limit((int) $this->option('limit'))
-            ->pluck('id')
-            ->each(fn (int $id) => DrainOutboxEvent::dispatch($id));
+        $limit = (int) $this->option('limit');
 
-        $this->info('Pending outbox events queued.');
+        if ($this->option('sync')) {
+            $count = $dispatcher->drain($limit);
+            $this->info("Drained {$count} outbox event(s) synchronously.");
+
+            return self::SUCCESS;
+        }
+
+        $ids = OutboxEvent::query()
+            ->where('status', 'pending')
+            ->where(fn ($q) => $q->whereNull('available_at')->orWhere('available_at', '<=', now()))
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('id');
+
+        foreach ($ids as $id) {
+            DrainOutboxEvent::dispatch((int) $id);
+        }
+
+        $this->info(count($ids).' outbox event(s) queued.');
 
         return self::SUCCESS;
     }

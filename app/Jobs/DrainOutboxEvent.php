@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Modules\Webhooks\Models\OutboxEvent;
+use App\Core\Events\OutboxDispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -10,16 +10,14 @@ class DrainOutboxEvent implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 5;
+
+    public array $backoff = [30, 120, 600, 1800];
+
     public function __construct(public int $eventId) {}
 
-    public function handle(): void
+    public function handle(OutboxDispatcher $dispatcher): void
     {
-        $event = OutboxEvent::query()->findOrFail($this->eventId);
-
-        // Delivery routing is module-owned; the core job marks the event ready for adapters.
-        $event->update([
-            'status' => 'processed',
-            'attempts' => $event->attempts + 1,
-        ]);
+        $dispatcher->dispatchById($this->eventId);
     }
 }

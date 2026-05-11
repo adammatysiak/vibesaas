@@ -10,6 +10,6 @@ class OutboxEvent extends Model
 
     protected function casts(): array
     {
-        return ['data' => 'array', 'features' => 'array', 'properties' => 'array', 'payload' => 'array', 'metadata' => 'array', 'arguments' => 'array'];
+        return ['data' => 'array', 'features' => 'array', 'properties' => 'array', 'payload' => 'array', 'metadata' => 'array', 'arguments' => 'array', 'available_at' => 'datetime'];
     }
 }

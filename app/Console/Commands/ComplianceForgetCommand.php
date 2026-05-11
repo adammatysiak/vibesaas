@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Core\Compliance\GdprEraser;
 use App\Models\User;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 
 class ComplianceForgetCommand extends Command
 {
@@ -12,16 +12,10 @@ class ComplianceForgetCommand extends Command
 
     protected $description = 'Anonymize a user for right-to-be-forgotten workflows.';
 
-    public function handle(): int
+    public function handle(GdprEraser $eraser): int
     {
         $user = User::query()->findOrFail($this->argument('user'));
-        $hash = hash('sha256', $user->email);
-        $user->forceFill([
-            'name' => 'Deleted User',
-            'email' => "deleted+{$hash}@example.invalid",
-            'password' => Hash::make(str()->random(64)),
-        ])->save();
-
+        $eraser->erase($user);
         $this->info("User {$user->id} anonymized.");
 
         return self::SUCCESS;
