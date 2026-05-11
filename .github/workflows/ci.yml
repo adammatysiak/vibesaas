@@ -21,10 +21,51 @@ jobs:
       - run: npm ci
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test
+      - run: php artisan test --group=gdpr-export
       - run: php artisan openapi:export
       - run: vendor/bin/phpstan analyse --memory-limit=1G
       - run: vendor/bin/pint --test
+      - run: npm run typecheck
+      - run: npm run test:js --if-present
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: php artisan serve --host=127.0.0.1 --port=8000 &
       - run: npx playwright test
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer audit --no-dev
+      - run: npm ci
+      - run: npm audit --production --audit-level=high
+      - name: License policy (forbid GPL/AGPL)
+        run: |
+          composer licenses --format=json > /tmp/licenses.json
+          php -r '$d=json_decode(file_get_contents("/tmp/licenses.json"),true);$bad=[];foreach($d["dependencies"]??[] as $p=>$m){foreach((array)($m["license"]??[]) as $l){if(preg_match("/GPL|AGPL/i",$l)){$bad[]="$p ($l)";}}}if($bad){fwrite(STDERR,"Forbidden licenses: ".implode(", ",$bad)."\n");exit(1);}echo "License policy OK\n";'
+
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          ignore-unfixed: true
+
+  spec-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3' }
+      - run: php scripts/check-spec-freshness.php

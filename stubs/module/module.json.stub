@@ -1,0 +1,7 @@
+{
+    "id": "{{module_lower}}",
+    "name": "{{module}}",
+    "version": "0.1.0",
+    "dependencies": [],
+    "capabilities": []
+}

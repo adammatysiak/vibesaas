@@ -1,0 +1,7 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('{{module_lower}}')->name('{{module_lower}}.web.')->group(function (): void {
+    //
+});

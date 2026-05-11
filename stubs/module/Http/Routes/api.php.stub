@@ -1,0 +1,7 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('api/{{module_lower}}')->name('{{module_lower}}.api.')->group(function (): void {
+    //
+});

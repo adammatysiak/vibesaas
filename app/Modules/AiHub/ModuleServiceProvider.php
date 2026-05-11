@@ -2,18 +2,12 @@
 
 namespace App\Modules\AiHub;
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\ServiceProvider;
+use App\Core\Modularity\BaseModuleServiceProvider;
 
-class ModuleServiceProvider extends ServiceProvider
+class ModuleServiceProvider extends BaseModuleServiceProvider
 {
-    public function boot(): void
+    public function id(): string
     {
-        foreach (['api', 'web', 'portal'] as $surface) {
-            $file = __DIR__."/Http/Routes/{$surface}.php";
-            if (is_file($file)) {
-                Route::middleware($surface === 'api' ? ['api'] : ['web'])->group($file);
-            }
-        }
+        return 'aihub';
     }
 }

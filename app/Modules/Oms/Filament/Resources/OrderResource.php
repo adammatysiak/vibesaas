@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Modules\Oms\Filament\Resources;
+
+use App\Modules\Oms\Filament\Resources\OrderResource\Pages;
+use App\Modules\Oms\Models\Order;
+use Filament\Forms\Components\TextInput;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+
+class OrderResource extends Resource
+{
+    protected static ?string $model = Order::class;
+
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-cart';
+
+    protected static ?string $navigationLabel = 'Orders';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Orders';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('name')->maxLength(255),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table->columns([
+            TextColumn::make('id')->sortable(),
+            TextColumn::make('name')->searchable(),
+            TextColumn::make('created_at')->dateTime()->sortable(),
+        ])->defaultSort('id', 'desc');
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ManageOrder::route('/'),
+        ];
+    }
+}

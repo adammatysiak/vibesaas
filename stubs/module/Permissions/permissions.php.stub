@@ -1,0 +1,6 @@
+<?php
+
+return [
+    '{{module_lower}}.view',
+    '{{module_lower}}.manage',
+];

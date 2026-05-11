@@ -1,0 +1,7 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('portal/{{module_lower}}')->name('{{module_lower}}.portal.')->group(function (): void {
+    //
+});

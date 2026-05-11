@@ -1,58 +1,345 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# vibesaas
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**vibesaas** is an MIT-licensed Laravel 13 boilerplate for building custom SaaS, CRM, ERP, commerce, helpdesk, portal, and internal business tools quickly with AI coding agents.
 
-## About Laravel
+The goal is simple: start with the boring 80% already decided and implemented, then use Laravel, Filament, Inertia/React, and AI agents to build the last 20% that makes a client's application unique.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+vibesaas is designed for projects where the client wants code ownership instead of paying per-seat SaaS licenses forever.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What You Can Build
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Use vibesaas as the foundation for:
 
-## Learning Laravel
+- Custom CRM systems with your own pipelines, customer records, activities, and automations.
+- ERP and operations portals for orders, stock, production, services, workflows, and reporting.
+- Helpdesk and customer support tools with AI triage and AI reply drafts.
+- B2B ordering portals, catalogs, and lightweight commerce backends.
+- Internal tools that replace per-seat SaaS products.
+- Customer, vendor, employee, or partner portals.
+- AI-enabled business systems with tenant-specific provider keys, workflows, and tool calls.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Stack
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Backend**: Laravel 13, PHP 8.3+, PHP-FPM + Nginx
+- **Admin**: Filament 4
+- **Portal / Frontend**: Inertia.js, React, Tailwind CSS 4, shadcn-style primitives
+- **Database**: PostgreSQL 16 + pgvector in Docker, SQLite for simple local tests
+- **Queues / Cache**: Redis + Laravel Horizon
+- **Realtime**: Laravel Reverb
+- **Search**: Laravel Scout + Meilisearch
+- **AI**: Official `laravel/ai` SDK with agents, tools, middleware, streaming, structured output, embeddings, and conversation persistence
+- **Billing**: Laravel Cashier + Stripe subscriptions and usage meters
+- **Observability**: Telescope, Pulse, Sentry SDK hooks
+- **Testing / Quality**: Pest, PHPUnit, Larastan, Pint, TypeScript, Playwright
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Main Features
 
-## Agentic Development
+### Multi-Tenancy
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+vibesaas uses single-database tenancy with:
 
-```bash
-composer require laravel/boost --dev
+- `tenant_id` and optional `organization_id` columns
+- `TenantContext`
+- subdomain resolution through `ResolveTenant`
+- tenant-aware Eloquent scope helpers
+- PostgreSQL RLS migration hooks for production isolation
+- a tenant isolation test group
 
-php artisan boost:install
+### Modular Monolith
+
+Application code lives in modules under:
+
+```text
+app/Modules/<ModuleName>/
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Each module can contain its own models, policies, routes, controllers, resources, Filament resources, React portal components, migrations, seeders, jobs, listeners, events, workflows, AI agents, AI tools, permissions, and docs.
 
-## Contributing
+Existing modules include:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- `Auth`
+- `Directory`
+- `Billing`
+- `Rbac`
+- `Encryption`
+- `I18n`
+- `Compliance`
+- `CustomFields`
+- `Search`
+- `AiHub`
+- `Automations`
+- `Crm`
+- `Catalog`
+- `Oms`
+- `Inventory`
+- `Shipping`
+- `Helpdesk`
+- `Notifications`
+- `Webhooks`
 
-## Code of Conduct
+### AI-Native Foundation
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Runtime AI is built on the official `laravel/ai` SDK. vibesaas adds SaaS-specific conventions:
 
-## Security Vulnerabilities
+- `BaseTenantAgent`
+- per-tenant AI credential model
+- module agent and tool registry
+- prompt cache middleware
+- token budget / usage metering middleware
+- audit middleware
+- mutation approval hooks
+- RAG-ready embedded document model
+- default automation agents for CRM, helpdesk, orders, and notifications
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Development-time AI guidance is included in:
+
+- `.ai/pre-prompt.md`
+- `.ai/specs/`
+- `.ai/skills/`
+- `.cursor/rules/vibesaas.mdc`
+- `AGENTS.md`
+- `CLAUDE.md`
+
+AI coding agents should read `.ai/pre-prompt.md` before changing code.
+
+### Billing
+
+Billing includes subscription plans, Stripe Cashier integration, usage events, Stripe meter reporting, default AI/API meters, and the `billing:sync` command.
+
+### Automations
+
+Automations are stored as tenant-scoped workflows and can trigger AI agents or workflow actions.
+
+Seeded examples:
+
+- ticket triage
+- support reply drafting
+- CRM thread summary
+- deal tagging
+- order anomaly detection
+- weekly tenant digest
+
+Commands:
+
+```bash
+php artisan automations:seed
+php artisan automations:run
+php artisan automations:run daily
+```
+
+### GDPR / Compliance
+
+Compliance helpers include data export, anonymization, audit logs, configurable retention docs, and a tenant `data_residency` tag.
+
+Commands:
+
+```bash
+php artisan compliance:export {user}
+php artisan compliance:forget {user}
+```
+
+## Project Layout
+
+```text
+app/
+  Core/                 Shared framework primitives
+  Modules/              Business and platform modules
+resources/js/
+  Layouts/              Shared React layouts
+  Pages/                Inertia pages
+routes/
+  web.php               Marketing routes
+  portal.php            Tenant/customer portal routes
+  api.php               REST / JSON API routes
+.ai/
+  pre-prompt.md         AI coding-agent contract
+  specs/                Design specs
+  skills/               Agent workflow notes
+docs/                   Human documentation
+docker/                 PHP-FPM and Nginx Docker files
+```
+
+## Creating Apps on vibesaas
+
+Most new features should be built as modules.
+
+Create a module:
+
+```bash
+php artisan make:module Projects
+```
+
+Create a module AI agent:
+
+```bash
+php artisan make:module-agent Projects/ProjectSummaryAgent
+```
+
+Create a module AI tool:
+
+```bash
+php artisan make:module-tool Projects/FindProjects
+```
+
+Create a workflow:
+
+```bash
+php artisan make:workflow Projects summarize-overdue-projects
+```
+
+Recommended workflow:
+
+1. Read `.ai/pre-prompt.md`.
+2. Add or update a spec in `.ai/specs/`.
+3. Generate a module or module artifact with Artisan.
+4. Add models, migrations, routes, policies, and tests inside the module.
+5. Expose admin UI through Filament resources.
+6. Expose customer UI through Inertia pages or `app/Modules/<Module>/Frontend`.
+7. Add AI agents/tools only through `laravel/ai` SDK primitives.
+8. Run tests and static checks.
+
+## Local Installation
+
+### Requirements
+
+- PHP 8.3+
+- Composer
+- Node.js 22+ recommended
+- Docker Desktop recommended for Postgres, Redis, Meilisearch, Mailpit, and Ollama
+
+### Install Dependencies
+
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
+
+On Windows, Horizon depends on Linux-only PHP extensions (`pcntl`, `posix`). The included Docker image provides those extensions for queue workers. If Composer complains on native Windows, install using:
+
+```bash
+composer install --ignore-platform-req=ext-pcntl --ignore-platform-req=ext-posix --ignore-platform-req=ext-intl
+```
+
+### Start Infrastructure
+
+```bash
+docker compose up -d postgres redis meilisearch mailpit ollama
+```
+
+Optional full Docker stack:
+
+```bash
+docker compose up -d --build
+```
+
+### Install the App
+
+```bash
+php artisan saas:install
+php artisan billing:sync
+php artisan automations:seed
+```
+
+Default demo login:
+
+```text
+admin@example.com / admin1234
+```
+
+Default demo tenant:
+
+```text
+acme.localhost
+```
+
+### Frontend
+
+```bash
+npm run dev
+```
+
+Build production assets:
+
+```bash
+npm run build
+```
+
+If your shell resolves an older bundled Node.js, call Node 22 directly or adjust your `PATH`.
+
+## Useful Commands
+
+```bash
+php artisan about
+php artisan saas:install
+php artisan rbac:sync
+php artisan billing:sync
+php artisan automations:seed
+php artisan automations:run
+php artisan outbox:drain
+php artisan openapi:export
+php artisan compliance:export 1
+php artisan compliance:forget 1
+```
+
+## Quality Checks
+
+```bash
+php artisan test
+php vendor/bin/pint --test
+php vendor/bin/phpstan analyse --memory-limit=1G
+npm run typecheck
+npm run build
+composer audit
+npm audit --audit-level=moderate
+```
+
+## API
+
+The API is REST / JSON-first. OpenAPI output is generated with:
+
+```bash
+php artisan openapi:export
+```
+
+The exported file is written to:
+
+```text
+public/docs/openapi.json
+```
+
+## Deployment
+
+Included deployment assets:
+
+- `docker-compose.yml` for local development
+- `docker-compose.prod.yml` for production-style Compose deployments
+- `docker/php/Dockerfile`
+- `docker/nginx/default.conf`
+- `railway.json`
+- `scripts/deploy-vps.sh`
+
+Production notes:
+
+- Use PostgreSQL + pgvector, not SQLite.
+- Run queue workers with Horizon on Linux.
+- Set real Stripe, Sentry, mail, SMS, Slack, and AI provider secrets.
+- Rotate the demo admin password immediately.
+- Configure tenant DNS for subdomains.
+
+## Documentation
+
+See:
+
+- `docs/architecture.md`
+- `docs/deployment.md`
+- `docs/billing-meters.md`
+- `docs/gdpr.md`
+- `docs/i18n.md`
+- `docs/demo.md`
+- `.ai/specs/`
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT.

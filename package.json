@@ -6,7 +6,8 @@
         "build": "vite build",
         "dev": "vite",
         "typecheck": "tsc --noEmit",
-        "lint": "npm run typecheck"
+        "lint": "npm run typecheck",
+        "test:js": "vitest run"
     },
     "devDependencies": {
         "@playwright/test": "^1.59.1",
@@ -18,7 +19,8 @@
         "laravel-vite-plugin": "^2.0.0",
         "tailwindcss": "^4.0.0",
         "typescript": "^6.0.3",
-        "vite": "^7.0.7"
+        "vite": "^7.0.7",
+        "vitest": "^2.1.9"
     },
     "dependencies": {
         "@inertiajs/react": "^3.1.1",

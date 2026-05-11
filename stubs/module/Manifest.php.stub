@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Modules\{{module}};
+
+class Manifest
+{
+    public const ID = '{{module_lower}}';
+
+    public const NAME = '{{module}}';
+
+    public const VERSION = '0.1.0';
+
+    /** @return array<int, string> */
+    public const DEPENDENCIES = [];
+}

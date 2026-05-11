@@ -1,0 +1,13 @@
+<?php
+
+namespace App\Modules\{{module}};
+
+use App\Core\Modularity\BaseModuleServiceProvider;
+
+class ModuleServiceProvider extends BaseModuleServiceProvider
+{
+    public function id(): string
+    {
+        return '{{module_lower}}';
+    }
+}

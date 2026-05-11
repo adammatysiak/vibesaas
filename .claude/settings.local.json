@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh pr *)",
+      "PowerShell(gh pr list)",
+      "Bash(cat > *)",
+      "Read(//tmp/**)",
+      "Bash(php scripts/gen-filament-resources.php)",
+      "Bash(composer dump-autoload *)",
+      "Bash(php artisan *)",
+      "Bash(php -r 'require \"vendor/autoload.php\"; foreach\\([ *)",
+      "Bash(grep -nE 'navigationGroup|navigationLabel|navigationIcon|\\\\$model' vendor/filament/filament/src/Resources/Resource.php vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php)",
+      "Bash(vendor/bin/pint --quiet)",
+      "Bash(php scripts/check-spec-freshness.php)",
+      "Bash(echo \"exit=$?\")"
+    ]
+  }
+}

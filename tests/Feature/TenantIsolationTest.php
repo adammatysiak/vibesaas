@@ -1,29 +1,40 @@
 <?php
 
 use App\Core\Tenancy\TenantContext;
+use App\Modules\Crm\Models\Contact;
 use App\Modules\Directory\Models\Tenant;
 use Illuminate\Support\Str;
 
-it('scopes tenant models through the tenant context', function () {
-    $first = Tenant::query()->create(['id' => (string) Str::uuid(), 'name' => 'First', 'slug' => 'first']);
-    $second = Tenant::query()->create(['id' => (string) Str::uuid(), 'name' => 'Second', 'slug' => 'second']);
+beforeEach(function (): void {
+    $this->tenantA = Tenant::query()->create(['id' => (string) Str::uuid(), 'name' => 'A', 'slug' => 'a']);
+    $this->tenantB = Tenant::query()->create(['id' => (string) Str::uuid(), 'name' => 'B', 'slug' => 'b']);
+});
 
-    app(TenantContext::class)->set($first);
+it('auto-fills tenant_id on create from TenantContext', function () {
+    app(TenantContext::class)->set($this->tenantA);
 
-    $record = DB::table('contacts')->insertGetId([
-        'tenant_id' => $first->id,
-        'name' => 'Visible',
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    $contact = Contact::query()->create(['name' => 'Auto-tenanted']);
 
-    DB::table('contacts')->insert([
-        'tenant_id' => $second->id,
-        'name' => 'Hidden',
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    expect($contact->tenant_id)->toBe($this->tenantA->id);
+})->group('tenant-isolation');
 
-    expect(DB::table('contacts')->where('tenant_id', app(TenantContext::class)->id())->pluck('id')->all())
-        ->toBe([$record]);
+it('blocks cross-tenant reads via the global scope', function () {
+    app(TenantContext::class)->set($this->tenantA);
+    Contact::query()->create(['name' => 'A-visible']);
+
+    app(TenantContext::class)->set($this->tenantB);
+    Contact::query()->create(['name' => 'B-visible']);
+
+    expect(Contact::query()->pluck('name')->all())->toBe(['B-visible']);
+
+    app(TenantContext::class)->set($this->tenantA);
+    expect(Contact::query()->pluck('name')->all())->toBe(['A-visible']);
+})->group('tenant-isolation');
+
+it('cannot read another tenant record by primary key', function () {
+    app(TenantContext::class)->set($this->tenantA);
+    $contact = Contact::query()->create(['name' => 'private-to-A']);
+
+    app(TenantContext::class)->set($this->tenantB);
+    expect(Contact::query()->find($contact->id))->toBeNull();
 })->group('tenant-isolation');

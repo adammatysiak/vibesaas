@@ -16,7 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::middleware(['web', ResolveTenant::class])->group(base_path('routes/portal.php'));
         },
     )
-    ->withMiddleware(fn (Middleware $middleware) => $middleware->alias(['tenant' => ResolveTenant::class]))
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias(['tenant' => ResolveTenant::class]);
+        $middleware->appendToGroup('api', ResolveTenant::class);
+        $middleware->appendToGroup('web', ResolveTenant::class);
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

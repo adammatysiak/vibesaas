@@ -1,0 +1,23 @@
+# {{module}} Module Spec
+
+## Purpose
+
+Describe what this module owns and the bounded context it represents.
+
+## Models
+
+-
+
+## Public surfaces
+
+- HTTP (api/web/portal)
+- Filament resources
+- AI agents/tools (if any)
+
+## Events emitted
+
+-
+
+## Events consumed
+
+-

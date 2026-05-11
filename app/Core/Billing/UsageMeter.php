@@ -7,10 +7,15 @@ use App\Modules\Billing\Models\UsageEvent;
 
 class UsageMeter
 {
-    public function record(string $meter, float|int $quantity = 1, array $metadata = []): UsageEvent
+    public function record(string $meter, float|int $quantity = 1, array $metadata = []): ?UsageEvent
     {
+        $tenantId = app(TenantContext::class)->id();
+        if ($tenantId === null) {
+            return null;
+        }
+
         return UsageEvent::query()->create([
-            'tenant_id' => app(TenantContext::class)->require()->getKey(),
+            'tenant_id' => $tenantId,
             'meter' => $meter,
             'quantity' => $quantity,
             'metadata' => $metadata,

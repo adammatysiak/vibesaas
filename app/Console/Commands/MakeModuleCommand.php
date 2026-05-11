@@ -4,29 +4,75 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Finder\Finder;
 
 class MakeModuleCommand extends Command
 {
     protected $signature = 'make:module {name}';
 
-    protected $description = 'Create a vibesaas in-tree module skeleton.';
+    protected $description = 'Create a vibesaas in-tree module skeleton from stubs/module/.';
+
+    private const EMPTY_DIRS = [
+        'Models',
+        'Policies',
+        'Http/Controllers',
+        'Http/Requests',
+        'Http/Resources',
+        'Filament/Resources',
+        'Filament/Widgets',
+        'Filament/Pages',
+        'Database/Migrations',
+        'Database/Seeders',
+        'Database/Factories',
+        'Events',
+        'Listeners',
+        'Jobs',
+        'Workflows',
+        'Ai/Agents',
+        'Ai/Tools',
+        'Ai/Middleware',
+        'Settings',
+        'Console/Commands',
+        'Frontend',
+        'Tests/Unit',
+    ];
 
     public function handle(): int
     {
-        $name = str($this->argument('name'))->studly()->toString();
-        $base = app_path("Modules/{$name}");
+        $module = str($this->argument('name'))->studly()->toString();
+        $tokens = [
+            '{{module}}' => $module,
+            '{{module_lower}}' => str($module)->lower()->toString(),
+            '{{module_kebab}}' => str($module)->kebab()->toString(),
+        ];
 
-        foreach (['Models', 'Policies', 'Http/Controllers', 'Http/Requests', 'Http/Resources', 'Http/Routes', 'Filament/Resources', 'Filament/Widgets', 'Filament/Pages', 'Database/Migrations', 'Database/Seeders', 'Database/Factories', 'Events', 'Listeners', 'Jobs', 'Workflows', 'Ai/Agents', 'Ai/Tools', 'Ai/Middleware', 'Permissions', 'Settings', 'Console/Commands', 'Frontend', 'Tests/Unit', 'Tests/Feature', 'docs'] as $dir) {
+        $base = app_path("Modules/{$module}");
+        if (File::isDirectory($base)) {
+            $this->error("Module {$module} already exists at {$base}.");
+
+            return self::FAILURE;
+        }
+
+        $stubRoot = base_path('stubs/module');
+        if (! File::isDirectory($stubRoot)) {
+            $this->error("Missing stubs/module/ directory at {$stubRoot}.");
+
+            return self::FAILURE;
+        }
+
+        File::ensureDirectoryExists($base);
+        foreach (self::EMPTY_DIRS as $dir) {
             File::ensureDirectoryExists("{$base}/{$dir}");
         }
 
-        File::put("{$base}/module.json", json_encode(['id' => str($name)->lower()->toString(), 'name' => $name, 'dependencies' => [], 'capabilities' => []], JSON_PRETTY_PRINT));
-        File::put("{$base}/Manifest.php", "<?php\nnamespace App\\Modules\\{$name};\nclass Manifest { public const ID = '".str($name)->lower()."'; public const NAME = '{$name}'; }\n");
-        File::put("{$base}/ModuleServiceProvider.php", "<?php\nnamespace App\\Modules\\{$name};\nuse Illuminate\\Support\\Facades\\Route;\nuse Illuminate\\Support\\ServiceProvider;\nclass ModuleServiceProvider extends ServiceProvider { public function boot(): void { foreach (['api','web','portal'] as \$surface) { \$file = __DIR__.'/Http/Routes/'.\$surface.'.php'; if (is_file(\$file)) { Route::middleware(\$surface === 'api' ? ['api'] : ['web'])->group(\$file); } } } }\n");
-        File::put("{$base}/Permissions/permissions.php", "<?php\nreturn ['".str($name)->lower().".view', '".str($name)->lower().".manage'];\n");
-        File::put("{$base}/docs/spec.md", "# {$name} Module Spec\n");
+        foreach (Finder::create()->files()->in($stubRoot)->name('*.stub') as $stub) {
+            $relative = $stub->getRelativePathname();
+            $target = "{$base}/".preg_replace('/\.stub$/', '', $relative);
+            File::ensureDirectoryExists(dirname($target));
+            File::put($target, strtr($stub->getContents(), $tokens));
+        }
 
-        $this->info("Module {$name} created.");
+        $this->info("Module {$module} created at {$base}.");
 
         return self::SUCCESS;
     }

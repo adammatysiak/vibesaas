@@ -1,0 +1,5 @@
+<?php
+
+it('{{module_lower}} module registers a service provider', function () {
+    expect(class_exists(\App\Modules\{{module}}\ModuleServiceProvider::class))->toBeTrue();
+});

@@ -21,4 +21,21 @@ abstract class BaseTenantAgent implements Conversational, HasMiddleware
     {
         return [new AuthorizeTool, new TokenBudget, new RedactPii, new PromptCache, new MutationApproval, new AuditTool];
     }
+
+    /**
+     * Gate ability required to invoke this agent. Null means open to any authenticated user.
+     */
+    public function permission(): ?string
+    {
+        return null;
+    }
+
+    /**
+     * True when the agent's tools mutate tenant data. Mutating agents are routed through
+     * the MutationApproval inbox and skip the prompt cache.
+     */
+    public function mutates(): bool
+    {
+        return false;
+    }
 }
