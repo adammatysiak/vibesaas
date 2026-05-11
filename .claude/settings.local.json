@@ -12,7 +12,8 @@
       "Bash(grep -nE 'navigationGroup|navigationLabel|navigationIcon|\\\\$model' vendor/filament/filament/src/Resources/Resource.php vendor/filament/filament/src/Resources/Resource/Concerns/HasNavigation.php)",
       "Bash(vendor/bin/pint --quiet)",
       "Bash(php scripts/check-spec-freshness.php)",
-      "Bash(echo \"exit=$?\")"
+      "Bash(echo \"exit=$?\")",
+      "Bash(xargs grep -l \"Schema::create\")"
     ]
   }
 }

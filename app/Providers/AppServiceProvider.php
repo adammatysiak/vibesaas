@@ -2,22 +2,24 @@
 
 namespace App\Providers;
 
+use App\Core\Encryption\DerivedKeyKmsAdapter;
+use App\Core\Encryption\EncryptionMap;
+use App\Core\Encryption\EncryptionService;
+use App\Core\Encryption\KmsAdapter;
 use App\Core\Tenancy\TenantContext;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+        $this->app->singleton(EncryptionMap::class);
+
+        $this->app->singleton(KmsAdapter::class, fn () => new DerivedKeyKmsAdapter((string) config('app.key')));
+        $this->app->singleton(EncryptionService::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         //
