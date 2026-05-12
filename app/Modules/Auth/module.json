@@ -3,6 +3,9 @@
   "name": "Auth",
   "dependencies": [],
   "capabilities": [
-    "auth"
+    "auth",
+    "magic-link",
+    "socialite",
+    "saml-hook"
   ]
 }

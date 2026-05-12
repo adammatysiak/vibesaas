@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -28,6 +29,10 @@ return new class extends Migration
         }
 
         foreach (self::TABLES as $table) {
+            if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'tenant_id')) {
+                continue;
+            }
+
             DB::statement("ALTER TABLE {$table} ENABLE ROW LEVEL SECURITY");
             DB::statement("ALTER TABLE {$table} FORCE ROW LEVEL SECURITY");
             DB::statement("DROP POLICY IF EXISTS {$table}_tenant_isolation ON {$table}");
@@ -57,6 +62,10 @@ return new class extends Migration
         }
 
         foreach ([...self::TABLES, 'contacts', 'companies', 'deals', 'products', 'orders', 'tickets', 'notification_routes', 'custom_field_definitions'] as $table) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
             DB::statement("DROP POLICY IF EXISTS {$table}_tenant_isolation ON {$table}");
             DB::statement("ALTER TABLE {$table} NO FORCE ROW LEVEL SECURITY");
             DB::statement("ALTER TABLE {$table} DISABLE ROW LEVEL SECURITY");

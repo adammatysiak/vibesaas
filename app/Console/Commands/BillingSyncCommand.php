@@ -17,7 +17,7 @@ class BillingSyncCommand extends Command
         BillingPlan::query()->firstOrCreate(['slug' => 'starter'], ['name' => 'Starter', 'trial_days' => 14, 'features' => ['crm', 'helpdesk', 'ai']]);
         BillingPlan::query()->firstOrCreate(['slug' => 'scale'], ['name' => 'Scale', 'trial_days' => 14, 'features' => ['crm', 'helpdesk', 'ai', 'automation']]);
 
-        foreach (['ai.tokens.input', 'ai.tokens.output', 'api.requests'] as $meter) {
+        foreach (['ai.tokens.input', 'ai.tokens.output', 'ai.tokens.platform-fallback', 'api.requests'] as $meter) {
             BillingMeter::query()->firstOrCreate(['event_name' => $meter], ['name' => str($meter)->headline()->toString()]);
         }
 

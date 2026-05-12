@@ -1,8 +1,13 @@
 {
   "id": "directory",
   "name": "Directory",
-  "dependencies": [],
+  "dependencies": [
+    "auth"
+  ],
   "capabilities": [
-    "directory"
+    "directory",
+    "tenancy",
+    "organizations",
+    "invitations"
   ]
 }

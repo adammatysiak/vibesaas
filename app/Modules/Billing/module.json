@@ -1,8 +1,13 @@
 {
   "id": "billing",
   "name": "Billing",
-  "dependencies": [],
+  "dependencies": [
+    "auth",
+    "directory"
+  ],
   "capabilities": [
-    "billing"
+    "billing",
+    "subscriptions",
+    "usage-metering"
   ]
 }

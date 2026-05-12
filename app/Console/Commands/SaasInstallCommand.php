@@ -16,6 +16,7 @@ class SaasInstallCommand extends Command
     public function handle(): int
     {
         $this->call('migrate', ['--force' => true]);
+        $this->call('billing:sync');
         $tenant = Tenant::query()->firstOrCreate(['slug' => 'acme'], ['name' => 'Acme Demo', 'default_locale' => 'en', 'data_residency' => 'eu']);
         User::query()->firstOrCreate(['email' => 'admin@example.com'], ['name' => 'Admin', 'password' => Hash::make('admin1234'), 'tenant_id' => $tenant->id, 'locale' => 'en']);
         $this->info('vibesaas installed. Login: admin@example.com / admin1234 on acme.localhost');

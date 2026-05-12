@@ -17,11 +17,23 @@ class ResolveTenant
         $host = $request->getHost();
         $base = config('vibesaas.tenant_domain', 'localhost');
         $slug = str($host)->before('.'.$base)->toString();
+        $tenant = null;
+
         if ($host !== $base && $slug !== $host) {
             $tenant = Tenant::query()->where('slug', $slug)->first();
-            $this->tenants->set($tenant);
-            $this->rls->apply($tenant?->getKey());
+        } elseif ($request->hasSession()) {
+            $sessionTenantId = $request->session()->get('tenant_id');
+            if (is_string($sessionTenantId) && $sessionTenantId !== '') {
+                $tenant = Tenant::query()->find($sessionTenantId);
+            }
         }
+
+        if ($tenant === null && $request->user()?->tenant_id) {
+            $tenant = Tenant::query()->find($request->user()->tenant_id);
+        }
+
+        $this->tenants->set($tenant);
+        $this->rls->apply($tenant?->getKey());
 
         return $next($request);
     }

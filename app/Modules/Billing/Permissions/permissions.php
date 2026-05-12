@@ -1,3 +1,8 @@
 <?php
 
-return ['billing.view', 'billing.manage'];
+return [
+    'billing.view',
+    'billing.manage',
+    'billing.subscribe',
+    'billing.usage.ingest',
+];

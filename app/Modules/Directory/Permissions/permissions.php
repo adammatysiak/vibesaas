@@ -1,3 +1,8 @@
 <?php
 
-return ['directory.view', 'directory.manage'];
+return [
+    'directory.view',
+    'directory.manage',
+    'tenants.switch',
+    'tenants.invite',
+];
