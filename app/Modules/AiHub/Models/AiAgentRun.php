@@ -4,6 +4,7 @@ namespace App\Modules\AiHub\Models;
 
 use App\Core\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AiAgentRun extends Model
 {
@@ -14,5 +15,10 @@ class AiAgentRun extends Model
     protected function casts(): array
     {
         return ['input' => 'array', 'output' => 'array'];
+    }
+
+    public function automationWorkflow(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Automations\Models\AutomationWorkflow::class, 'automation_workflow_id');
     }
 }

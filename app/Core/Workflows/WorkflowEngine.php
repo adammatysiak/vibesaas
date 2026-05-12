@@ -3,6 +3,7 @@
 namespace App\Core\Workflows;
 
 use App\Modules\Automations\Models\AutomationWorkflow;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 
 /**
@@ -24,11 +25,33 @@ class WorkflowEngine
     {
         return collect($actions)->map(function (WorkflowAction $action) use ($context) {
             try {
-                return ['ok' => true, 'result' => $action->handle($context)];
+                return ['ok' => true, 'result' => $this->normalizeValue($action->handle($context))];
             } catch (\Throwable $e) {
                 return ['ok' => false, 'error' => $e->getMessage()];
             }
         });
+    }
+
+    public function runWorkflow(AutomationWorkflow $workflow, array $context = []): array
+    {
+        $definition = $workflow->normalizedDefinition();
+        $conditions = (array) ($definition['conditions'] ?? []);
+        $actions = (array) ($definition['actions'] ?? []);
+
+        if (! $this->conditions->matches($conditions, $context)) {
+            return ['skipped' => true, 'reason' => 'conditions'];
+        }
+
+        if ($actions === []) {
+            return ['skipped' => true, 'reason' => 'no_actions'];
+        }
+
+        $instances = array_map(fn (array $action) => $this->actions->make($action), $actions);
+        $results = $this->run($instances, $context);
+
+        $workflow->forceFill(['last_ran_at' => now()])->save();
+
+        return ['skipped' => false, 'results' => $results->all()];
     }
 
     public function trigger(string $event, array $context = [], ?string $tenantId = null): Collection
@@ -40,20 +63,35 @@ class WorkflowEngine
             ->when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId))
             ->get();
 
-        return $workflows->mapWithKeys(function (AutomationWorkflow $workflow) use ($context) {
-            $definition = (array) $workflow->definition;
-            $conditions = (array) ($definition['conditions'] ?? []);
-            $actions = (array) ($definition['actions'] ?? []);
+        return $workflows->mapWithKeys(fn (AutomationWorkflow $workflow) => [$workflow->id => $this->runWorkflow($workflow, $context)]);
+    }
 
-            if (! $this->conditions->matches($conditions, $context)) {
-                return [$workflow->id => ['skipped' => true, 'reason' => 'conditions']];
-            }
+    private function normalizeValue(mixed $value): mixed
+    {
+        if (is_null($value) || is_scalar($value)) {
+            return $value;
+        }
 
-            $instances = array_map(fn (array $action) => $this->actions->make($action), $actions);
-            $results = $this->run($instances, $context);
-            $workflow->forceFill(['last_ran_at' => now()])->save();
+        if (is_array($value)) {
+            return array_map(fn (mixed $item) => $this->normalizeValue($item), $value);
+        }
 
-            return [$workflow->id => ['skipped' => false, 'results' => $results->all()]];
-        });
+        if ($value instanceof Arrayable) {
+            return $this->normalizeValue($value->toArray());
+        }
+
+        if ($value instanceof \JsonSerializable) {
+            return $this->normalizeValue($value->jsonSerialize());
+        }
+
+        if ($value instanceof \UnitEnum) {
+            return $value instanceof \BackedEnum ? $value->value : $value->name;
+        }
+
+        if ($value instanceof \Stringable) {
+            return (string) $value;
+        }
+
+        return ['object' => $value::class];
     }
 }
