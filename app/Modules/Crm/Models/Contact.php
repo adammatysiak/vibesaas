@@ -4,6 +4,7 @@ namespace App\Modules\Crm\Models;
 
 use App\Core\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Contact extends Model
@@ -13,6 +14,11 @@ class Contact extends Model
     protected $table = 'contacts';
 
     protected $guarded = [];
+
+    public function timeline(): MorphMany
+    {
+        return $this->morphMany(Activity::class, 'subject')->latest('occurred_at');
+    }
 
     protected function casts(): array
     {

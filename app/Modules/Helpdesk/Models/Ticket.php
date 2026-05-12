@@ -4,6 +4,7 @@ namespace App\Modules\Helpdesk\Models;
 
 use App\Core\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Ticket extends Model
@@ -13,6 +14,11 @@ class Ticket extends Model
     protected $table = 'tickets';
 
     protected $guarded = [];
+
+    public function slas(): HasMany
+    {
+        return $this->hasMany(TicketSla::class);
+    }
 
     protected function casts(): array
     {

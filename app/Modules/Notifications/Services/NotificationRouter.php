@@ -7,13 +7,39 @@ use App\Modules\Notifications\Models\NotificationRoute;
 
 class NotificationRouter
 {
-    public function routesFor(string $event): array
+    public function routesFor(string $event, ?string $channel = null): array
     {
-        return NotificationRoute::query()
+        $routes = NotificationRoute::query()
             ->where('tenant_id', app(TenantContext::class)->id())
-            ->where('status', $event)
+            ->whereIn('status', [$event, 'all'])
             ->get()
-            ->pluck('data')
+            ->all();
+
+        if ($channel === null) {
+            return array_map(fn (NotificationRoute $route): array => $route->data ?? [], $routes);
+        }
+
+        return collect($routes)
+            ->filter(function (NotificationRoute $route) use ($channel): bool {
+                $channels = data_get($route->data, 'channels', []);
+
+                return in_array($channel, $channels, true);
+            })
+            ->map(fn (NotificationRoute $route): array => $route->data ?? [])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function channelsFor(string $event): array
+    {
+        return collect($this->routesFor($event))
+            ->flatMap(fn (array $route): array => data_get($route, 'channels', []))
+            ->filter(fn (mixed $channel): bool => is_string($channel) && $channel !== '')
+            ->unique()
+            ->values()
             ->all();
     }
 }

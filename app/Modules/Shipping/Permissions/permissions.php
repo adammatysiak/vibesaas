@@ -1,3 +1,8 @@
 <?php
 
-return ['shipping.view', 'shipping.manage'];
+return [
+    'shipping.view',
+    'shipping.manage',
+    'shipping.shipments.view',
+    'shipping.carriers.manage',
+];

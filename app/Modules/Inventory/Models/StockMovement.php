@@ -4,6 +4,7 @@ namespace App\Modules\Inventory\Models;
 
 use App\Core\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class StockMovement extends Model
@@ -13,6 +14,11 @@ class StockMovement extends Model
     protected $table = 'stock_movements';
 
     protected $guarded = [];
+
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
 
     protected function casts(): array
     {

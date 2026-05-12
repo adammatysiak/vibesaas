@@ -11,7 +11,6 @@ use App\Modules\Automations\Support\ReadyAutomations;
 use App\Modules\Billing\Models\UsageEvent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Modules\Automations\Models\AutomationWorkflow;
 use Inertia\Inertia;
 use Inertia\Response;
 
