@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\File;
 
 class MakeModuleToolCommand extends Command
 {
-    protected $signature = 'make:module-tool {name : Example: Crm/FindDeals}';
+    protected $signature = 'make:module-tool {name : Example: Crm/FindDeals} {--force : Overwrite an existing tool file}';
 
-    protected $description = 'Create a laravel/ai Tool class inside a module.';
+    protected $description = 'Create a laravel/ai Tool class inside a module by delegating to make:tool.';
 
     public function handle(): int
     {
-        [$module, $tool] = explode('/', $this->argument('name')) + [null, null];
+        [$module, $tool] = $this->parseName($this->argument('name'));
 
         if (! $module || ! $tool) {
             $this->error('Use Module/ToolName.');
@@ -21,13 +21,45 @@ class MakeModuleToolCommand extends Command
             return self::FAILURE;
         }
 
-        $module = str($module)->studly()->toString();
-        $tool = str($tool)->studly()->toString();
-        $path = app_path("Modules/{$module}/Ai/Tools/{$tool}.php");
-        File::ensureDirectoryExists(dirname($path));
-        File::put($path, "<?php\nnamespace App\\Modules\\{$module}\\Ai\\Tools;\nuse Illuminate\\Contracts\\JsonSchema\\JsonSchema;\nuse Laravel\\Ai\\Contracts\\Tool;\nuse Laravel\\Ai\\Tools\\Request;\nuse Stringable;\nclass {$tool} implements Tool { public function description(): Stringable|string { return 'Describe this tool before use.'; } public function handle(Request \$request): Stringable|string { return 'ok'; } public function schema(JsonSchema \$schema): array { return []; } }\n");
-        $this->info("Module tool {$module}/{$tool} created.");
+        if (! File::isDirectory(app_path("Modules/{$module}"))) {
+            $this->error("Module {$module} does not exist. Create it first with `php artisan make:module {$module}`.");
+
+            return self::FAILURE;
+        }
+
+        $status = $this->call('make:tool', [
+            'name' => "App\\Modules\\{$module}\\Ai\\Tools\\{$tool}",
+            '--force' => (bool) $this->option('force'),
+        ]);
+
+        if ($status !== self::SUCCESS) {
+            return $status;
+        }
+
+        $this->info('Module tool created.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @return array{0:string|null,1:string|null}
+     */
+    private function parseName(string $name): array
+    {
+        $segments = array_values(array_filter(
+            explode('/', str($name)->replace('\\', '/')->trim('/')->toString()),
+            static fn (string $segment): bool => $segment !== ''
+        ));
+
+        if (count($segments) < 2) {
+            return [null, null];
+        }
+
+        $module = str(array_shift($segments))->studly()->toString();
+        $tool = collect($segments)
+            ->map(static fn (string $segment): string => str($segment)->studly()->toString())
+            ->implode('\\');
+
+        return [$module, $tool];
     }
 }

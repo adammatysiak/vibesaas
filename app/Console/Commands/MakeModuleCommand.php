@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Core\Modularity\ModuleManager;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Finder\Finder;
@@ -37,7 +38,7 @@ class MakeModuleCommand extends Command
         'Tests/Unit',
     ];
 
-    public function handle(): int
+    public function handle(ModuleManager $modules): int
     {
         $module = str($this->argument('name'))->studly()->toString();
         $tokens = [
@@ -71,6 +72,9 @@ class MakeModuleCommand extends Command
             File::ensureDirectoryExists(dirname($target));
             File::put($target, strtr($stub->getContents(), $tokens));
         }
+
+        // New module files should be discoverable immediately when module cache exists.
+        $modules->clearCache();
 
         $this->info("Module {$module} created at {$base}.");
 

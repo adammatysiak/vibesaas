@@ -13,7 +13,7 @@ todos:
     status: completed
   - id: module_generator
     content: Implement php artisan make:module, make:module-agent (delegates to laravel/ai make:agent into the module folder), make:module-tool (delegates to make:tool), make:workflow, make:filament-resource --module=X with stubs/module/ scaffold. Generator wires routes, Filament resources, permissions, spec.md, tests.
-    status: pending
+    status: completed
   - id: auth_directory_billing
     content: "Build modules: Auth (Fortify+Sanctum+Socialite+2FA+magic link+SAML hook), Directory (tenants + multi-hierarchical orgs + invitations + switching, subdomain routing via ResolveTenant middleware), Billing (Cashier subscription tiers + Stripe meters for usage-based metering + free trial + dunning + customer portal; UsageEvent ingestion API; AI-token usage piped from TokenBudget middleware into Stripe meters as a built-in usage source)."
     status: pending
