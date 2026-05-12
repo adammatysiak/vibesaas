@@ -2,21 +2,67 @@
 
 namespace App\Core\Ai\Middleware;
 
+use App\Core\Ai\BaseTenantAgent;
+use App\Core\Ai\Exceptions\TokenBudgetExceededException;
 use App\Core\Billing\UsageMeter;
 use App\Core\Tenancy\TenantContext;
+use App\Modules\Billing\Models\UsageEvent;
 use Closure;
+use Laravel\Ai\Prompts\AgentPrompt;
 
 class TokenBudget
 {
     public function handle($prompt, Closure $next)
     {
+        $tenantId = app(TenantContext::class)->id();
+        if ($tenantId !== null) {
+            $this->assertWithinBudget($tenantId);
+        }
+
         $response = $next($prompt);
         $usage = $response->usage ?? null;
-        if ($usage && app(TenantContext::class)->id()) {
-            app(UsageMeter::class)->record('ai.tokens.input', (int) ($usage->inputTokens ?? 0));
-            app(UsageMeter::class)->record('ai.tokens.output', (int) ($usage->outputTokens ?? 0));
+        if ($usage && $tenantId !== null) {
+            $metadata = $prompt instanceof AgentPrompt ? [
+                'agent' => $prompt->agent::class,
+                'model' => $prompt->model,
+            ] : [];
+
+            $input = (int) ($usage->inputTokens ?? 0);
+            $output = (int) ($usage->outputTokens ?? 0);
+
+            app(UsageMeter::class)->record('ai.tokens.input', $input, $metadata);
+            app(UsageMeter::class)->record('ai.tokens.output', $output, $metadata);
+
+            if (
+                $prompt instanceof AgentPrompt
+                && $prompt->agent instanceof BaseTenantAgent
+                && $prompt->agent->providerSource() === 'platform-fallback'
+            ) {
+                app(UsageMeter::class)->record('ai.tokens.platform-fallback', $input + $output, $metadata);
+            }
         }
 
         return $response;
+    }
+
+    private function assertWithinBudget(string $tenantId): void
+    {
+        $limit = (int) config('vibesaas.ai_monthly_token_budget', 0);
+        if ($limit <= 0) {
+            return;
+        }
+
+        $used = (float) UsageEvent::query()
+            ->withoutGlobalScopes()
+            ->where('tenant_id', $tenantId)
+            ->whereIn('meter', ['ai.tokens.input', 'ai.tokens.output'])
+            ->whereBetween('created_at', [now()->startOfMonth(), now()->endOfMonth()])
+            ->sum('quantity');
+
+        if ($used >= $limit) {
+            throw new TokenBudgetExceededException(
+                "This tenant has reached the monthly AI token budget of {$limit}."
+            );
+        }
     }
 }

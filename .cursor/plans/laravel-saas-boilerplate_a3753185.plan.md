@@ -10,7 +10,7 @@ todos:
     status: pending
   - id: core_events_workflows_ai
     content: "Build app/Core: Events (transactional outbox + dispatcher), Webhooks (HMAC-signed outbound + retries + DLQ), Workflows (trigger/condition/action engine), Ai layer wrapping laravel/ai (TenantProviderResolver for BYOK credentials with Ollama-dev / gpt-5.5-instant-prod fallback, PromptCache middleware with Redis per-tenant 24h TTL, AuthorizeTool agent middleware for RBAC, MutationApproval middleware staging writes, AuditTool middleware, TokenBudget middleware, RedactPii middleware, ModuleAgentRegistry for per-module agent/tool discovery, Compliance integration for export/erase of agent_conversations)."
-    status: pending
+    status: completed
   - id: module_generator
     content: Implement php artisan make:module, make:module-agent (delegates to laravel/ai make:agent into the module folder), make:module-tool (delegates to make:tool), make:workflow, make:filament-resource --module=X with stubs/module/ scaffold. Generator wires routes, Filament resources, permissions, spec.md, tests.
     status: pending

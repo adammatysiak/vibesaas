@@ -17,6 +17,11 @@ abstract class BaseTenantAgent implements Conversational, HasMiddleware
 {
     use Promptable, RemembersConversations;
 
+    /**
+     * @var array{provider:string,model:string,source:string}|null
+     */
+    private ?array $resolvedProvider = null;
+
     public function middleware(): array
     {
         return [new AuthorizeTool, new TokenBudget, new RedactPii, new PromptCache, new MutationApproval, new AuditTool];
@@ -37,5 +42,28 @@ abstract class BaseTenantAgent implements Conversational, HasMiddleware
     public function mutates(): bool
     {
         return false;
+    }
+
+    public function provider(): string
+    {
+        return $this->resolvedProvider()['provider'];
+    }
+
+    public function model(): string
+    {
+        return $this->resolvedProvider()['model'];
+    }
+
+    public function providerSource(): string
+    {
+        return $this->resolvedProvider()['source'];
+    }
+
+    /**
+     * @return array{provider:string,model:string,source:string}
+     */
+    private function resolvedProvider(): array
+    {
+        return $this->resolvedProvider ??= app(TenantProviderResolver::class)->resolve();
     }
 }
