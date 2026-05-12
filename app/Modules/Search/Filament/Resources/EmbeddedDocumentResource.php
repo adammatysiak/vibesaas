@@ -5,6 +5,7 @@ namespace App\Modules\Search\Filament\Resources;
 use App\Modules\Search\Filament\Resources\EmbeddedDocumentResource\Pages;
 use App\Modules\Search\Models\EmbeddedDocument;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -23,7 +24,9 @@ class EmbeddedDocumentResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->maxLength(255),
+            TextInput::make('source_type')->required()->maxLength(255),
+            TextInput::make('source_id')->maxLength(255),
+            Textarea::make('content')->required()->rows(8),
         ]);
     }
 
@@ -31,7 +34,9 @@ class EmbeddedDocumentResource extends Resource
     {
         return $table->columns([
             TextColumn::make('id')->sortable(),
-            TextColumn::make('name')->searchable(),
+            TextColumn::make('source_type')->searchable()->limit(50),
+            TextColumn::make('source_id')->searchable(),
+            TextColumn::make('content')->searchable()->limit(80),
             TextColumn::make('created_at')->dateTime()->sortable(),
         ])->defaultSort('id', 'desc');
     }

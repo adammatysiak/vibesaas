@@ -1,3 +1,3 @@
 # CustomFields
 
-Generated vibesaas module scaffold.
+Tenant-scoped custom field definitions with runtime validation and search-index extraction helpers.

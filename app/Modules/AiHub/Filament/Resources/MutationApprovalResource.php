@@ -23,7 +23,8 @@ class MutationApprovalResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->maxLength(255),
+            TextInput::make('tool')->required()->maxLength(255),
+            TextInput::make('status')->required()->maxLength(40),
         ]);
     }
 
@@ -31,7 +32,10 @@ class MutationApprovalResource extends Resource
     {
         return $table->columns([
             TextColumn::make('id')->sortable(),
-            TextColumn::make('name')->searchable(),
+            TextColumn::make('tool')->searchable()->limit(70),
+            TextColumn::make('status')->badge(),
+            TextColumn::make('user_id')->label('User'),
+            TextColumn::make('approved_at')->dateTime(),
             TextColumn::make('created_at')->dateTime()->sortable(),
         ])->defaultSort('id', 'desc');
     }

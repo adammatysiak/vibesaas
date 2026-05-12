@@ -1,3 +1,3 @@
 # Search
 
-Generated vibesaas module scaffold.
+Tenant-scoped embedded document indexing and query APIs, with optional AI embeddings for RAG.

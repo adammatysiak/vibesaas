@@ -30,7 +30,14 @@ class PromptCache
         $ttl = (int) config('vibesaas.ai_cache_ttl', 86400);
         $cache = $this->cache();
 
-        if ($cached = $cache->get($key)) {
+        try {
+            $cached = $cache->get($key);
+        } catch (\Throwable) {
+            $cache = Cache::store('array');
+            $cached = $cache->get($key);
+        }
+
+        if ($cached) {
             return $cached;
         }
 
@@ -42,7 +49,11 @@ class PromptCache
             && $response->toolCalls->isEmpty()
             && $response->toolResults->isEmpty()
         ) {
-            $cache->put($key, $response, $ttl);
+            try {
+                $cache->put($key, $response, $ttl);
+            } catch (\Throwable) {
+                // Skip cache writes when backend cache is unavailable.
+            }
         }
 
         return $response;
@@ -55,7 +66,7 @@ class PromptCache
         try {
             return Cache::store($store);
         } catch (\Throwable) {
-            return Cache::store(config('cache.default'));
+            return Cache::store('array');
         }
     }
 }

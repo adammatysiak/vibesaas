@@ -24,10 +24,19 @@ class ModuleAgentRegistry
         if (! is_dir($base)) {
             return [];
         }
-        $files = Finder::create()->files()->path(str_replace('/', DIRECTORY_SEPARATOR, $suffix))->name('*.php')->in($base);
+        $suffixPath = DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $suffix).DIRECTORY_SEPARATOR;
+        $files = Finder::create()
+            ->files()
+            ->name('*.php')
+            ->in($base)
+            ->filter(fn (\SplFileInfo $file): bool => str_contains($file->getPathname(), $suffixPath));
 
         return collect(iterator_to_array($files))
-            ->map(fn ($file) => 'App\\Modules\\'.str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname()))
+            ->map(function ($file) use ($base): string {
+                $relative = str_replace([$base.DIRECTORY_SEPARATOR, '.php'], '', $file->getRealPath() ?: '');
+
+                return 'App\\Modules\\'.ltrim(str_replace(['/', '\\'], '\\', $relative), '\\');
+            })
             ->filter(fn (string $class) => class_exists($class) && is_subclass_of($class, $contract))
             ->values()
             ->all();
