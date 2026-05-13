@@ -2,4 +2,17 @@
 description: vibesaas Laravel module conventions
 alwaysApply: true
 ---
-Read `.ai/pre-prompt.md` before editing. Use `laravel/ai` SDK for runtime AI.
+Read `.ai/pre-prompt.md` before editing and follow it as the source of truth.
+
+Hard rules:
+- Keep code in the owning module under `app/Modules/<Name>/` unless it is a shared primitive under `app/Core/`.
+- Use generators first: `make:module`, `make:module-agent`, `make:module-tool`, `make:workflow`, `make:filament-resource`.
+- Runtime AI must use `laravel/ai` SDK contracts and helpers.
+- Agents use `Laravel\Ai\Contracts\Agent` plus `Promptable`.
+- Tools use `Laravel\Ai\Contracts\Tool`.
+- Use `RemembersConversations` for conversation persistence.
+- Never hand-roll provider HTTP clients.
+- Mutating tools must be staged through mutation approvals.
+- Tenant-scoped changes require `tenant_id`, policy coverage, and RLS notes.
+- Metered usage must flow through `App\Core\Billing\UsageMeter`.
+- Tests must use SDK fakes (`Ai::fake(...)`); no live model calls in CI.

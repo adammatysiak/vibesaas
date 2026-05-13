@@ -31,7 +31,7 @@ todos:
     status: pending
   - id: ai_dev_harness
     content: Author .ai/pre-prompt.md (canonical contract; explicitly mandates use of laravel/ai SDK primitives - Agent contracts, make:agent, make:tool, Promptable, RemembersConversations - and forbids hand-rolling LLM HTTP), AGENTS.md, CLAUDE.md, .cursor/rules/, .ai/skills/ (add-module, add-module-agent, add-module-tool, add-workflow, add-filament-resource), seed .ai/specs/ with SPECs for every shipped module.
-    status: pending
+    status: completed
   - id: i18n_compliance_observability
     content: "Build modules: I18n (5 shipped locales en/es/fr/de/pl for admin + portal + email; per-tenant default locale + per-user override; Filament localized; AI-translations sub-feature using laravel/ai SDK for bulk-translate-missing-keys with operator review/approve), Compliance (GDPR per-user data export JSON+CSV, right-to-be-forgotten cascading anonymization, cookie consent banner, configurable audit-log retention default 365d via prunable models, per-tenant data residency tag, hash-chained tamper-evident audit log option). Wire Telescope (dev), Pulse (prod), and Sentry SDK with breadcrumbs for tool calls and AI agent traces."
     status: pending
