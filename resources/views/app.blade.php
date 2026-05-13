@@ -7,5 +7,5 @@
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])
     @inertiaHead
 </head>
-<body class="bg-slate-950 text-slate-50 antialiased">@inertia</body>
+<body class="antialiased">@inertia</body>
 </html>

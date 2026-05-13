@@ -1,4 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 @source '../../app/Modules/**/Frontend/**/*.tsx';
 @source '../js/**/*.tsx';
-:root { color-scheme: dark; }
+
+:root {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --bg-muted: #e7eef7;
+  --surface: #ffffff;
+  --surface-2: #f5f9ff;
+  --border: #d2dfef;
+  --text: #1d3045;
+  --text-muted: #4f6780;
+  --accent: #0b7a75;
+  --accent-contrast: #ebfffb;
+  --warn: #8a5a00;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #07111c;
+  --bg-muted: #102133;
+  --surface: #12253a;
+  --surface-2: #18334f;
+  --border: #254768;
+  --text: #edf6ff;
+  --text-muted: #a5c0da;
+  --accent: #57ded5;
+  --accent-contrast: #052f30;
+  --warn: #ffd392;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(87, 222, 213, 0.14), transparent 38%),
+    radial-gradient(circle at 95% 12%, rgba(11, 122, 117, 0.16), transparent 45%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', 'Segoe UI', Tahoma, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Space Grotesk', 'Segoe UI', Tahoma, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.surface-card {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border-radius: 1rem;
+}
+
+.muted-copy {
+  color: var(--text-muted);
+}
