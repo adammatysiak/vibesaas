@@ -2,11 +2,25 @@
 
 namespace App\Modules\Compliance\Models;
 
+use App\Core\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\MassPrunable;
 
 class ActivityLog extends Model
 {
+    use BelongsToTenant, MassPrunable;
+
+    protected $table = 'activity_logs';
+
     protected $guarded = [];
+
+    public function prunable(): Builder
+    {
+        $days = max(1, (int) config('vibesaas.audit_retention_days', 365));
+
+        return static::query()->where('created_at', '<=', now()->subDays($days));
+    }
 
     protected function casts(): array
     {

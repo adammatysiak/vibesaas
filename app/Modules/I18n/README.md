@@ -1,3 +1,3 @@
 # I18n
 
-Generated vibesaas module scaffold.
+Tenant-aware locale resolution, user/tenant locale overrides, and AI translation review/publish flow.

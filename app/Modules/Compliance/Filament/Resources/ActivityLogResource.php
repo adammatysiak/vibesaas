@@ -23,7 +23,7 @@ class ActivityLogResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            TextInput::make('name')->maxLength(255),
+            TextInput::make('event')->maxLength(255),
         ]);
     }
 
@@ -31,7 +31,7 @@ class ActivityLogResource extends Resource
     {
         return $table->columns([
             TextColumn::make('id')->sortable(),
-            TextColumn::make('name')->searchable(),
+            TextColumn::make('event')->searchable(),
             TextColumn::make('created_at')->dateTime()->sortable(),
         ])->defaultSort('id', 'desc');
     }

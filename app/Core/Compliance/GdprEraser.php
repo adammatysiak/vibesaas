@@ -28,6 +28,18 @@ class GdprEraser
                 'password' => Hash::make(str()->random(64)),
             ])->save();
 
+            if (Schema::hasTable('consent_logs')) {
+                DB::table('consent_logs')
+                    ->where('user_id', $user->getKey())
+                    ->delete();
+            }
+
+            if (Schema::hasTable('activity_logs')) {
+                DB::table('activity_logs')
+                    ->where('user_id', $user->getKey())
+                    ->update(['user_id' => null]);
+            }
+
             if (Schema::hasTable('agent_conversation_messages')) {
                 $conversationIds = DB::table('agent_conversations')
                     ->where('user_id', $user->getKey())

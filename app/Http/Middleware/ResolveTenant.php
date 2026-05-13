@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Core\I18n\LocaleResolver;
+use App\Core\Observability\SentryContext;
 use App\Core\Tenancy\RlsBootstrapper;
 use App\Core\Tenancy\TenantContext;
 use App\Modules\Directory\Models\Tenant;
@@ -10,7 +12,12 @@ use Illuminate\Http\Request;
 
 class ResolveTenant
 {
-    public function __construct(private readonly TenantContext $tenants, private readonly RlsBootstrapper $rls) {}
+    public function __construct(
+        private readonly TenantContext $tenants,
+        private readonly RlsBootstrapper $rls,
+        private readonly LocaleResolver $locales,
+        private readonly SentryContext $sentry,
+    ) {}
 
     public function handle(Request $request, Closure $next)
     {
@@ -34,6 +41,8 @@ class ResolveTenant
 
         $this->tenants->set($tenant);
         $this->rls->apply($tenant?->getKey());
+        app()->setLocale($this->locales->resolve($request));
+        $this->sentry->applyTenantTag($tenant?->getKey());
 
         return $next($request);
     }

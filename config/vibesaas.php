@@ -16,6 +16,8 @@ return [
     'ai_monthly_token_budget' => (int) env('AI_MONTHLY_TOKEN_BUDGET', 0),
     'locales' => ['en', 'es', 'fr', 'de', 'pl'],
     'default_locale' => env('APP_LOCALE', 'en'),
+    'lang_path' => base_path('lang'),
     'audit_retention_days' => env('AUDIT_RETENTION_DAYS', 365),
+    'audit_hash_chain_enabled' => env('AUDIT_HASH_CHAIN_ENABLED', true),
     'modules_path' => app_path('Modules'),
 ];

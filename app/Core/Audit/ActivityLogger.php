@@ -24,17 +24,24 @@ class ActivityLogger
         $properties = $this->redact($properties);
         $tenantId = app(TenantContext::class)->id();
         $userId = Auth::id();
+        $hashChainEnabled = (bool) config('vibesaas.audit_hash_chain_enabled', true);
 
-        return DB::transaction(function () use ($event, $properties, $tenantId, $userId): ActivityLog {
-            $previous = ActivityLog::query()
-                ->when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId), fn ($q) => $q->whereNull('tenant_id'))
-                ->orderByDesc('id')
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($event, $properties, $tenantId, $userId, $hashChainEnabled): ActivityLog {
+            $previousHash = null;
+            if ($hashChainEnabled) {
+                $previous = ActivityLog::query()
+                    ->when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId), fn ($q) => $q->whereNull('tenant_id'))
+                    ->orderByDesc('id')
+                    ->lockForUpdate()
+                    ->first();
 
-            $previousHash = $previous?->hash;
+                $previousHash = $previous?->hash;
+            }
+
             $createdAt = now();
-            $hash = $this->chainHash($previousHash, $tenantId, $userId, $event, $properties, $createdAt->toIso8601String());
+            $hash = $hashChainEnabled
+                ? $this->chainHash($previousHash, $tenantId, $userId, $event, $properties, $createdAt->toIso8601String())
+                : null;
 
             return ActivityLog::query()->create([
                 'tenant_id' => $tenantId,
@@ -54,6 +61,10 @@ class ActivityLogger
      */
     public function verify(?string $tenantId = null): ?int
     {
+        if (! config('vibesaas.audit_hash_chain_enabled', true)) {
+            return null;
+        }
+
         $previousHash = null;
         $rows = ActivityLog::query()
             ->when($tenantId, fn ($q) => $q->where('tenant_id', $tenantId), fn ($q) => $q->whereNull('tenant_id'))
