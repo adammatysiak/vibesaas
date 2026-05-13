@@ -22,4 +22,8 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
-/cursor
+
+# Local AI assistant/editor state (do not publish)
+/.cursor/plans/
+/.claude/
+/.playwright/
