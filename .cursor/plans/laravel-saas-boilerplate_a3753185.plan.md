@@ -4,10 +4,10 @@ overview: vibesaas — MIT-licensed Laravel 13 boilerplate for vibe-coding bespo
 todos:
   - id: scaffold_laravel
     content: Bootstrap vibesaas (Laravel 13, PHP 8.3+, PHP-FPM+Nginx — no Octane). Add Pest, Larastan, Pint, PostgreSQL 16 + pgvector, Redis 7, Meilisearch, Reverb, Horizon, Sanctum, Fortify, Socialite, Cashier (Stripe), Stripe meters, Scout, Filament v3, Inertia+React+shadcn+Tailwind v4, laravel/ai SDK, Telescope, Pulse, Sentry Laravel SDK, Ollama dev container. Run vendor:publish for AiServiceProvider (agent_conversations tables). Add docker-compose.yml (postgres+pgvector, redis, meilisearch, reverb, mailpit, ollama, app) and saas:install command.
-    status: in_progress
+    status: completed
   - id: core_tenancy_rbac
     content: "Build app/Core: Tenancy (TenantContext, BelongsToTenant trait, RLS bootstrapper, ResolveTenant middleware, isolation tests), Modularity (ModuleManager, Manifest, discovery, ModuleServiceProvider), Rbac (FeatureGate over spatie/permission), Encryption (per-tenant DEK + KMS adapter + deterministic hashes), Audit (ActivityLogger + redaction)."
-    status: pending
+    status: completed
   - id: core_events_workflows_ai
     content: "Build app/Core: Events (transactional outbox + dispatcher), Webhooks (HMAC-signed outbound + retries + DLQ), Workflows (trigger/condition/action engine), Ai layer wrapping laravel/ai (TenantProviderResolver for BYOK credentials with Ollama-dev / gpt-5.5-instant-prod fallback, PromptCache middleware with Redis per-tenant 24h TTL, AuthorizeTool agent middleware for RBAC, MutationApproval middleware staging writes, AuditTool middleware, TokenBudget middleware, RedactPii middleware, ModuleAgentRegistry for per-module agent/tool discovery, Compliance integration for export/erase of agent_conversations)."
     status: completed
@@ -16,28 +16,28 @@ todos:
     status: completed
   - id: auth_directory_billing
     content: "Build modules: Auth (Fortify+Sanctum+Socialite+2FA+magic link+SAML hook), Directory (tenants + multi-hierarchical orgs + invitations + switching, subdomain routing via ResolveTenant middleware), Billing (Cashier subscription tiers + Stripe meters for usage-based metering + free trial + dunning + customer portal; UsageEvent ingestion API; AI-token usage piped from TokenBudget middleware into Stripe meters as a built-in usage source)."
-    status: pending
+    status: completed
   - id: custom_fields_search_ai_hub
     content: "Build modules: CustomFields (JSONB per-entity custom fields + validators + admin UI + Scout indexer), Search (Scout+Meilisearch+JSONB), AiHub (per-tenant BYOK provider config encrypted at rest, tool/agent registry browser, mutation approval inbox, embedded assistant UI for Filament + Inertia using laravel/ai streaming + Vercel AI SDK protocol, embeddings + SimilaritySearch RAG, conversation browser over agent_conversations table)."
-    status: pending
+    status: completed
   - id: automations_module
     content: "Build Automations module: workflow builder UI in Filament, scheduled AI agent runs, event-driven AI agents (auto-categorize, auto-summarize, auto-respond, auto-tag) implemented as laravel/ai Agent classes, agent run history, mutation approval inbox, per-tenant token budget dashboard. Ship 6+ ready automations across CRM/Helpdesk."
-    status: pending
+    status: completed
   - id: business_modules
     content: "Build business modules: CRM (contacts, companies, deals, pipelines, activities, timeline), Catalog (products, variants, pricing, channels), OMS (orders, payments, refunds), Inventory (warehouses, stock, movements), Shipping (Shippo/EasyPost), Helpdesk (tickets, SLA), Notifications (mail + in-app + SMS via Vonage + Slack incoming-webhooks + outbound webhooks; per-channel routing rules), Webhooks admin (inbound + outbound)."
-    status: pending
+    status: completed
   - id: frontend_portal
     content: "Build Inertia + React + shadcn customer portal: marketing site, signup/login, tenant onboarding wizard, customer dashboard, billing portal, helpdesk portal, profile + 2FA, theming. Module-level Frontend/ folders auto-registered via Vite."
-    status: pending
+    status: completed
   - id: ai_dev_harness
     content: Author .ai/pre-prompt.md (canonical contract; explicitly mandates use of laravel/ai SDK primitives - Agent contracts, make:agent, make:tool, Promptable, RemembersConversations - and forbids hand-rolling LLM HTTP), AGENTS.md, CLAUDE.md, .cursor/rules/, .ai/skills/ (add-module, add-module-agent, add-module-tool, add-workflow, add-filament-resource), seed .ai/specs/ with SPECs for every shipped module.
     status: completed
   - id: i18n_compliance_observability
     content: "Build modules: I18n (5 shipped locales en/es/fr/de/pl for admin + portal + email; per-tenant default locale + per-user override; Filament localized; AI-translations sub-feature using laravel/ai SDK for bulk-translate-missing-keys with operator review/approve), Compliance (GDPR per-user data export JSON+CSV, right-to-be-forgotten cascading anonymization, cookie consent banner, configurable audit-log retention default 365d via prunable models, per-tenant data residency tag, hash-chained tamper-evident audit log option). Wire Telescope (dev), Pulse (prod), and Sentry SDK with breadcrumbs for tool calls and AI agent traces."
-    status: pending
+    status: completed
   - id: ci_cd_docs_demo
     content: Set up GitHub Actions (Pest, Larastan, Pint, Vitest, Playwright, composer/npm audit, Trivy, license policy, spec freshness, OpenAPI export, GDPR-export E2E test). Write docs (architecture, modules, RBAC, tenancy, AI layer, billing meters, i18n, GDPR, deployment). Ship demo seed + screenshots + 2-min video. Provide Docker prod compose + Railway template + VPS deploy script. Auto-publish OpenAPI spec to docs site.
-    status: pending
+    status: completed
 isProject: false
 ---
 

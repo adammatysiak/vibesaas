@@ -15,6 +15,15 @@ vibesaas is designed for projects where the client wants code ownership instead 
 - Release notes: `CHANGELOG.md`
 - Demo assets and walkthrough: `docs/demo.md`
 
+## Documentation Hub
+
+Start here based on your role:
+
+- 2-minute install: `docs/install-2min.md`
+- Developer handbook (features + workflows): `docs/developer-handbook.md`
+- Agent implementation contract: `docs/agent-playbook.md`
+- Architecture and module map: `docs/architecture.md`, `docs/modules.md`
+
 ## What You Can Build
 
 Use vibesaas as the foundation for:
@@ -216,7 +225,23 @@ Recommended workflow:
 - Node.js 22+ recommended
 - Docker Desktop recommended for Postgres, Redis, Meilisearch, Mailpit, and Ollama
 
-### Install Dependencies
+### 2-Minute Quick Install (Recommended)
+
+macOS / Linux:
+
+```bash
+bash scripts/install-2min.sh
+```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-2min.ps1
+```
+
+This flow configures `.env`, installs dependencies, runs `saas:install`, and prepares demo login in one command.
+
+### Manual Install (Step-by-Step)
 
 ```bash
 composer install
@@ -247,8 +272,6 @@ docker compose up -d --build
 
 ```bash
 php artisan saas:install
-php artisan billing:sync
-php artisan automations:seed
 ```
 
 Default demo login:
@@ -282,6 +305,7 @@ If your shell resolves an older bundled Node.js, call Node 22 directly or adjust
 ```bash
 php artisan about
 php artisan saas:install
+php artisan demo:seed
 php artisan rbac:sync
 php artisan billing:sync
 php artisan automations:seed
@@ -290,6 +314,7 @@ php artisan outbox:drain
 php artisan openapi:export
 php artisan compliance:export 1
 php artisan compliance:forget 1
+npm run demo:video
 ```
 
 ## Quality Checks
@@ -318,6 +343,12 @@ The exported file is written to:
 public/docs/openapi.json
 ```
 
+Automatic docs-site publishing is configured in:
+
+```text
+.github/workflows/docs-site.yml
+```
+
 ## Deployment
 
 Included deployment assets:
@@ -341,12 +372,21 @@ Production notes:
 
 See:
 
+- `docs/README.md`
+- `docs/install-2min.md`
+- `docs/developer-handbook.md`
+- `docs/agent-playbook.md`
 - `docs/architecture.md`
+- `docs/modules.md`
+- `docs/tenancy.md`
+- `docs/rbac.md`
+- `docs/ai-layer.md`
 - `docs/deployment.md`
 - `docs/billing-meters.md`
 - `docs/gdpr.md`
 - `docs/i18n.md`
 - `docs/demo.md`
+- `docs/video/README.md`
 - `docs/ROADMAP.md`
 - `CONTRIBUTING.md`
 - `CHANGELOG.md`

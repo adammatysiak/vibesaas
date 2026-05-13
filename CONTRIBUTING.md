@@ -13,10 +13,16 @@ Thanks for contributing.
 ## Workflow
 
 1. Branch from `develop`.
-2. If your change is substantial, create or update a dated spec in `.ai/specs/`.
-3. Implement changes in the owning module (or `app/Core/` only for true shared primitives).
-4. Add or update tests.
-5. Open a PR targeting `develop`.
+2. For fast local onboarding, run `docs/install-2min.md`.
+3. If your change is substantial, create or update a dated spec in `.ai/specs/`.
+4. Implement changes in the owning module (or `app/Core/` only for true shared primitives).
+5. Add or update tests.
+6. Open a PR targeting `develop`.
+
+For implementation conventions, use:
+
+- `docs/developer-handbook.md`
+- `docs/agent-playbook.md`
 
 ## Spec-first PR checklist
 

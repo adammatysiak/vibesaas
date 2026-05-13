@@ -6,6 +6,7 @@ This guide is the canonical path for demoing vibesaas in a repeatable way.
 
 ```bash
 php artisan saas:install
+php artisan demo:seed
 php artisan billing:sync
 php artisan automations:seed
 ```
@@ -44,6 +45,10 @@ Target length: 2:00.
 4. 1:10-1:35 - show AiHub assistant/registry and mutation approval flow.
 5. 1:35-1:50 - show automations list and a seeded AI automation.
 6. 1:50-2:00 - switch to portal and close with deployment options.
+
+Recorded walkthrough artifact:
+
+- `docs/video/vibesaas-2min-walkthrough.gif`
 
 ## 5. Publish artifacts
 

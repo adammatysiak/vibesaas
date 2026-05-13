@@ -4,11 +4,13 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite",
-        "typecheck": "tsc --noEmit",
-        "lint": "npm run typecheck",
-        "test:js": "vitest run"
-    },
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "lint": "npm run typecheck",
+    "test:js": "vitest run",
+    "demo:video": "node scripts/render-demo-video.cjs || python scripts/render-demo-video.py",
+    "demo:video:gif": "python scripts/render-demo-video.py"
+  },
     "devDependencies": {
         "@playwright/test": "^1.59.1",
         "@tailwindcss/vite": "^4.0.0",

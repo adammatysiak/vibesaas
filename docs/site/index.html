@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vibesaas docs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #0f172a;
+      --panel: #111827;
+      --ink: #e5e7eb;
+      --muted: #93a3b8;
+      --accent: #22d3ee;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, var(--bg) 50%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 1rem 4rem;
+    }
+    h1 {
+      margin: 0 0 .5rem;
+      font-size: 2rem;
+    }
+    p { color: var(--muted); margin-top: 0; }
+    .grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      margin-top: 1.5rem;
+    }
+    a.card {
+      display: block;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      background: color-mix(in srgb, var(--panel) 92%, black);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    a.card:hover { border-color: var(--accent); }
+    code {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: .375rem;
+      padding: .125rem .35rem;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>vibesaas docs</h1>
+  <p>Published from <code>docs/</code> with automatic OpenAPI export.</p>
+
+  <div class="grid">
+    <a class="card" href="./openapi.html">OpenAPI browser</a>
+    <a class="card" href="./openapi.json">OpenAPI JSON</a>
+    <a class="card" href="./docs/architecture.md">Architecture</a>
+    <a class="card" href="./docs/modules.md">Modules</a>
+    <a class="card" href="./docs/tenancy.md">Tenancy + RLS</a>
+    <a class="card" href="./docs/rbac.md">RBAC</a>
+    <a class="card" href="./docs/ai-layer.md">AI layer</a>
+    <a class="card" href="./docs/billing-meters.md">Billing meters</a>
+    <a class="card" href="./docs/i18n.md">i18n</a>
+    <a class="card" href="./docs/gdpr.md">GDPR</a>
+    <a class="card" href="./docs/deployment.md">Deployment</a>
+    <a class="card" href="./docs/demo.md">Demo guide</a>
+  </div>
+</main>
+</body>
+</html>

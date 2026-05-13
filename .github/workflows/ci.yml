@@ -69,3 +69,13 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3' }
       - run: php scripts/check-spec-freshness.php
+      - name: Demo asset presence
+        run: |
+          test -f docs/screenshots/01-marketing-home.png
+          test -f docs/screenshots/02-admin-dashboard.png
+          test -f docs/screenshots/03-tenant-directory.png
+          test -f docs/screenshots/04-billing-meters.png
+          test -f docs/screenshots/05-aihub-assistant.png
+          test -f docs/screenshots/06-automations.png
+          test -f docs/screenshots/07-portal-dashboard.png
+          test -f docs/video/vibesaas-2min-walkthrough.gif

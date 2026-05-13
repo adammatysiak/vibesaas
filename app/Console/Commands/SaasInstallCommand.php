@@ -2,10 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\User;
-use App\Modules\Directory\Models\Tenant;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
 
 class SaasInstallCommand extends Command
 {
@@ -16,10 +13,13 @@ class SaasInstallCommand extends Command
     public function handle(): int
     {
         $this->call('migrate', ['--force' => true]);
-        $this->call('billing:sync');
-        $tenant = Tenant::query()->firstOrCreate(['slug' => 'acme'], ['name' => 'Acme Demo', 'default_locale' => 'en', 'data_residency' => 'eu']);
-        User::query()->firstOrCreate(['email' => 'admin@example.com'], ['name' => 'Admin', 'password' => Hash::make('admin1234'), 'tenant_id' => $tenant->id, 'locale' => 'en']);
-        $this->info('vibesaas installed. Login: admin@example.com / admin1234 on acme.localhost');
+        $this->call('demo:seed', ['--tenant' => 'acme']);
+
+        if ($this->option('stresstest')) {
+            $this->warn('The --stresstest option is reserved for future large-volume fixtures.');
+        }
+
+        $this->info('vibesaas installed with demo data. Login: admin@example.com / admin1234 on acme.localhost');
 
         return self::SUCCESS;
     }

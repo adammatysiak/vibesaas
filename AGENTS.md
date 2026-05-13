@@ -15,3 +15,7 @@ Read `.ai/pre-prompt.md` before any code change.
 6. Keep tenant safety and policy coverage explicit (`tenant_id`, authorization, RLS notes).
 7. Route usage billing through `App\Core\Billing\UsageMeter`.
 8. Update specs/tests and use `Ai::fake(...)` in tests.
+
+Detailed implementation examples and checklists are in `docs/agent-playbook.md`.
+
+For package discovery by use-case, consult `app/Modules/AiHub/docs/laravel-package-repo-catalog.md` before introducing new third-party dependencies.

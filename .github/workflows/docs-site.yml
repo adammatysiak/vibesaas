@@ -1,0 +1,63 @@
+name: Docs Site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - app/**
+      - routes/**
+      - config/**
+      - composer.json
+      - composer.lock
+      - .github/workflows/docs-site.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, sqlite3, pdo_sqlite
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env
+      - run: php artisan key:generate
+      - run: php artisan openapi:export docs/site/openapi.json
+
+      - name: Build static docs bundle
+        run: |
+          mkdir -p _site/docs
+          cp docs/site/index.html _site/index.html
+          cp docs/site/openapi.html _site/openapi.html
+          cp docs/site/openapi.json _site/openapi.json
+          cp docs/*.md _site/docs/
+          cp -R docs/screenshots _site/docs/screenshots
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

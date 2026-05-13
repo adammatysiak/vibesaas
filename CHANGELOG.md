@@ -8,6 +8,8 @@ The release note structure follows a Changesets-style grouping.
 ### Patch Changes
 
 - docs: expanded open-source posture docs (contributing workflow, public roadmap, demo guide, MIT license file).
+- docs: added `install-2min`, `developer-handbook`, and `agent-playbook` guides with a new docs hub in `README.md`.
+- dx: added one-command quick install scripts for macOS/Linux (`scripts/install-2min.sh`) and Windows (`scripts/install-2min.ps1`).
 
 ## 0.1.0 - 2026-05-08
 
