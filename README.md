@@ -6,6 +6,15 @@ The goal is simple: start with the boring 80% already decided and implemented, t
 
 vibesaas is designed for projects where the client wants code ownership instead of paying per-seat SaaS licenses forever.
 
+## Open-Source Posture
+
+- License: MIT (`LICENSE`)
+- GitHub repository format: `<org>/<name>` (recommended: `vibesaas/vibesaas`)
+- Contribution guide: `CONTRIBUTING.md`
+- Public roadmap: `docs/ROADMAP.md`
+- Release notes: `CHANGELOG.md`
+- Demo assets and walkthrough: `docs/demo.md`
+
 ## What You Can Build
 
 Use vibesaas as the foundation for:
@@ -338,6 +347,9 @@ See:
 - `docs/gdpr.md`
 - `docs/i18n.md`
 - `docs/demo.md`
+- `docs/ROADMAP.md`
+- `CONTRIBUTING.md`
+- `CHANGELOG.md`
 - `.ai/specs/`
 
 ## License
