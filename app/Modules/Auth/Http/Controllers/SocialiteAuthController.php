@@ -4,11 +4,12 @@ namespace App\Modules\Auth\Http\Controllers;
 
 use App\Core\Tenancy\TenantContext;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Socialite\Contracts\Provider as SocialiteProvider;
 use Laravel\Socialite\Facades\Socialite;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Throwable;
 
 class SocialiteAuthController
@@ -23,9 +24,10 @@ class SocialiteAuthController
     public function callback(string $provider): RedirectResponse
     {
         $this->assertProviderConfigured($provider);
+        $driver = Socialite::driver($provider);
 
         try {
-            $oauthUser = Socialite::driver($provider)->stateless()->user();
+            $oauthUser = $this->resolveUser($driver);
         } catch (Throwable $exception) {
             abort(422, $exception->getMessage());
         }
@@ -68,5 +70,10 @@ class SocialiteAuthController
         $config = config("services.{$provider}");
 
         abort_if(! is_array($config) || empty($config['client_id'] ?? null), 404, 'Unsupported provider.');
+    }
+
+    private function resolveUser(SocialiteProvider $provider): \Laravel\Socialite\Contracts\User
+    {
+        return $provider->user();
     }
 }

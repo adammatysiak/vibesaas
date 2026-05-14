@@ -15,11 +15,17 @@ class Order extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return HasMany<OrderPayment, $this>
+     */
     public function payments(): HasMany
     {
         return $this->hasMany(OrderPayment::class);
     }
 
+    /**
+     * @return HasMany<OrderRefund, $this>
+     */
     public function refunds(): HasMany
     {
         return $this->hasMany(OrderRefund::class);

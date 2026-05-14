@@ -24,10 +24,17 @@ class AutomationWorkflow extends Model
     protected static function booted(): void
     {
         static::saving(function (self $workflow): void {
-            $workflow->definition = self::normalizeDefinition((array) $workflow->definition);
+            $workflow->setAttribute(
+                'definition',
+                self::normalizeDefinition((array) $workflow->getAttribute('definition'))
+            );
         });
     }
 
+    /**
+     * @param array<array-key,mixed> $definition
+     * @return array<array-key,mixed>
+     */
     public static function normalizeDefinition(array $definition): array
     {
         $definition['conditions'] = collect((array) ($definition['conditions'] ?? []))
@@ -70,11 +77,17 @@ class AutomationWorkflow extends Model
         return $definition;
     }
 
+    /**
+     * @return array<array-key,mixed>
+     */
     public function normalizedDefinition(): array
     {
         return self::normalizeDefinition((array) $this->definition);
     }
 
+    /**
+     * @return HasMany<\App\Modules\AiHub\Models\AiAgentRun, $this>
+     */
     public function runs(): HasMany
     {
         return $this->hasMany(\App\Modules\AiHub\Models\AiAgentRun::class, 'automation_workflow_id');

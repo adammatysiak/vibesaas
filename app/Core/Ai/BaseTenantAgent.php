@@ -22,6 +22,9 @@ abstract class BaseTenantAgent implements Conversational, HasMiddleware
      */
     private ?array $resolvedProvider = null;
 
+    /**
+     * @return list<AuthorizeTool|TokenBudget|RedactPii|PromptCache|MutationApproval|AuditTool>
+     */
     public function middleware(): array
     {
         return [new AuthorizeTool, new TokenBudget, new RedactPii, new PromptCache, new MutationApproval, new AuditTool];

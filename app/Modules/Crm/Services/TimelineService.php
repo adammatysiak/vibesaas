@@ -21,6 +21,9 @@ class TimelineService
             ->get();
     }
 
+    /**
+     * @param array<string,mixed> $data
+     */
     public function record(Model $subject, string $type, array $data = []): Activity
     {
         return Activity::query()->create([

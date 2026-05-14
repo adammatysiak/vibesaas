@@ -18,6 +18,9 @@ class EmbeddedDocument extends Model
         return ['metadata' => 'array'];
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     public function toSearchableArray(): array
     {
         return [

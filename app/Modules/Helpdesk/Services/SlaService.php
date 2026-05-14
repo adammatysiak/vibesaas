@@ -8,6 +8,9 @@ use Carbon\CarbonInterface;
 
 class SlaService
 {
+    /**
+     * @param array<string,mixed> $data
+     */
     public function assign(Ticket $ticket, CarbonInterface $dueAt, array $data = []): TicketSla
     {
         return TicketSla::query()->create([

@@ -18,12 +18,16 @@ class TenantController
         $tenants = $user->tenants()
             ->select('tenants.id', 'tenants.name', 'tenants.slug')
             ->get()
-            ->map(fn (Tenant $tenant): array => [
-                'id' => $tenant->getKey(),
-                'name' => $tenant->name,
-                'slug' => $tenant->slug,
-                'role' => $tenant->pivot?->role,
-            ]);
+            ->map(function ($tenant): array {
+                $pivot = $tenant->getRelationValue('pivot');
+
+                return [
+                    'id' => $tenant->getKey(),
+                    'name' => (string) $tenant->getAttribute('name'),
+                    'slug' => (string) $tenant->getAttribute('slug'),
+                    'role' => data_get($pivot, 'role'),
+                ];
+            });
 
         if ($user->tenant_id !== null && ! $tenants->contains(fn (array $tenant): bool => $tenant['id'] === $user->tenant_id)) {
             $current = Tenant::query()->find($user->tenant_id);

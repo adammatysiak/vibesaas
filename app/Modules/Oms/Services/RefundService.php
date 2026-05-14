@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 class RefundService
 {
+    /**
+     * @param array<string,mixed> $data
+     */
     public function issue(Order $order, float $amount, ?OrderPayment $payment = null, array $data = []): OrderRefund
     {
         return DB::transaction(function () use ($order, $amount, $payment, $data): OrderRefund {

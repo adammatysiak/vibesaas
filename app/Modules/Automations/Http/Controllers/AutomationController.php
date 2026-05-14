@@ -178,13 +178,13 @@ class AutomationController
             ->latest()
             ->limit(max(1, min(100, $limit)))
             ->get()
-            ->map(fn (AiAgentRun $run): array => [
-                'id' => $run->id,
-                'automation_workflow_id' => $run->automation_workflow_id,
-                'agent' => $run->agent,
-                'status' => $run->status,
-                'input' => $run->input,
-                'output' => $run->output,
+            ->map(fn ($run): array => [
+                'id' => $run->getKey(),
+                'automation_workflow_id' => $run->getAttribute('automation_workflow_id'),
+                'agent' => $run->getAttribute('agent'),
+                'status' => $run->getAttribute('status'),
+                'input' => $run->getAttribute('input'),
+                'output' => $run->getAttribute('output'),
                 'created_at' => $run->created_at?->toISOString(),
             ])
             ->all();
@@ -250,13 +250,15 @@ class AutomationController
      */
     private function transformWorkflow(AutomationWorkflow $workflow): array
     {
+        $lastRanAt = $workflow->getAttribute('last_ran_at');
+
         return [
             'id' => $workflow->id,
             'tenant_id' => $workflow->tenant_id,
             'name' => $workflow->name,
             'trigger' => $workflow->trigger,
             'enabled' => (bool) $workflow->enabled,
-            'last_ran_at' => $workflow->last_ran_at?->toISOString(),
+            'last_ran_at' => $lastRanAt instanceof \DateTimeInterface ? $lastRanAt->format(DATE_ATOM) : null,
             'definition' => $workflow->normalizedDefinition(),
             'runs_count' => $workflow->runs_count ?? $workflow->runs()->count(),
             'created_at' => $workflow->created_at?->toISOString(),

@@ -4,6 +4,7 @@ namespace App\Modules\AiHub\Http\Controllers;
 
 use App\Core\Tenancy\TenantContext;
 use App\Modules\AiHub\Models\TenantAiCredential;
+use App\Modules\Directory\Models\Tenant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -95,6 +96,9 @@ class CredentialController
         return response()->json([], 204);
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private function transform(TenantAiCredential $credential): array
     {
         return [
@@ -113,8 +117,9 @@ class CredentialController
         $tenants = app(TenantContext::class);
         $tenant = $tenants->get();
 
-        if ($tenant === null && $request->user()?->tenant !== null) {
-            $tenant = $request->user()->tenant;
+        $userTenant = $request->user()?->tenant;
+        if ($tenant === null && $userTenant instanceof Tenant) {
+            $tenant = $userTenant;
             $tenants->set($tenant);
         }
 
@@ -123,4 +128,3 @@ class CredentialController
         return (string) $tenant->getKey();
     }
 }
-

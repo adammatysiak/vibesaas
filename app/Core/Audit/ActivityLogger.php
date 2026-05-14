@@ -19,6 +19,9 @@ class ActivityLogger
 {
     private const REDACT_KEYS = ['password', 'token', 'secret', 'api_key', 'authorization', 'cookie'];
 
+    /**
+     * @param array<string,mixed> $properties
+     */
     public function log(string $event, array $properties = []): ActivityLog
     {
         $properties = $this->redact($properties);
@@ -90,6 +93,9 @@ class ActivityLogger
         return null;
     }
 
+    /**
+     * @param array<string,mixed> $properties
+     */
     private function chainHash(?string $previousHash, mixed $tenantId, mixed $userId, string $event, array $properties, string $createdAt): string
     {
         return hash('sha256', implode('|', [
@@ -102,6 +108,10 @@ class ActivityLogger
         ]));
     }
 
+    /**
+     * @param array<string,mixed> $properties
+     * @return array<string,mixed>
+     */
     private function redact(array $properties): array
     {
         foreach ($properties as $key => $value) {

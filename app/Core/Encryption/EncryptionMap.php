@@ -16,6 +16,9 @@ class EncryptionMap
         }
     }
 
+    /**
+     * @return list<string>
+     */
     public function encrypted(string $model): array
     {
         return $this->fields[$model] ?? [];

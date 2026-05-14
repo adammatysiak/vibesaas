@@ -7,6 +7,9 @@ use App\Modules\Notifications\Models\NotificationRoute;
 
 class NotificationRouter
 {
+    /**
+     * @return list<array<string,mixed>>
+     */
     public function routesFor(string $event, ?string $channel = null): array
     {
         $routes = NotificationRoute::query()
@@ -16,16 +19,19 @@ class NotificationRouter
             ->all();
 
         if ($channel === null) {
-            return array_map(fn (NotificationRoute $route): array => $route->data ?? [], $routes);
+            return array_map(
+                fn (NotificationRoute $route): array => (array) $route->getAttribute('data'),
+                $routes
+            );
         }
 
         return collect($routes)
             ->filter(function (NotificationRoute $route) use ($channel): bool {
-                $channels = data_get($route->data, 'channels', []);
+                $channels = data_get($route->getAttribute('data'), 'channels', []);
 
                 return in_array($channel, $channels, true);
             })
-            ->map(fn (NotificationRoute $route): array => $route->data ?? [])
+            ->map(fn (NotificationRoute $route): array => (array) $route->getAttribute('data'))
             ->values()
             ->all();
     }

@@ -12,7 +12,7 @@ use Laravel\Ai\Prompts\AgentPrompt;
 
 class MutationApproval
 {
-    public function handle($prompt, Closure $next)
+    public function handle(mixed $prompt, Closure $next): mixed
     {
         if (! $prompt instanceof AgentPrompt) {
             return $next($prompt);

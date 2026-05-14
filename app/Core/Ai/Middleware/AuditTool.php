@@ -10,7 +10,7 @@ use Laravel\Ai\Responses\TextResponse;
 
 class AuditTool
 {
-    public function handle($prompt, Closure $next)
+    public function handle(mixed $prompt, Closure $next): mixed
     {
         $context = $prompt instanceof AgentPrompt ? [
             'agent' => $prompt->agent::class,

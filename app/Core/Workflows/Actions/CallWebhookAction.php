@@ -13,6 +13,9 @@ class CallWebhookAction implements WorkflowAction
         private readonly string $secret,
     ) {}
 
+    /**
+     * @param array<string,mixed> $context
+     */
     public function handle(array $context = []): mixed
     {
         $payload = json_encode($context, JSON_THROW_ON_ERROR);

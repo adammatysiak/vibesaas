@@ -55,7 +55,9 @@ class WorkflowSchedule
             return false;
         }
 
-        return $workflow->last_ran_at === null || $workflow->last_ran_at->lt($now->copy()->startOfHour());
+        $lastRanAt = $this->resolveLastRanAt($workflow);
+
+        return $lastRanAt === null || $lastRanAt->lt($now->copy()->startOfHour());
     }
 
     private function isDueDaily(AutomationWorkflow $workflow, CarbonInterface $now): bool
@@ -64,7 +66,9 @@ class WorkflowSchedule
             return false;
         }
 
-        return $workflow->last_ran_at === null || $workflow->last_ran_at->lt($now->copy()->startOfDay());
+        $lastRanAt = $this->resolveLastRanAt($workflow);
+
+        return $lastRanAt === null || $lastRanAt->lt($now->copy()->startOfDay());
     }
 
     private function isDueWeekly(AutomationWorkflow $workflow, CarbonInterface $now): bool
@@ -78,7 +82,9 @@ class WorkflowSchedule
             return false;
         }
 
-        return $workflow->last_ran_at === null || $workflow->last_ran_at->lt($now->copy()->startOfWeek());
+        $lastRanAt = $this->resolveLastRanAt($workflow);
+
+        return $lastRanAt === null || $lastRanAt->lt($now->copy()->startOfWeek());
     }
 
     private function isAtOrAfterTime(AutomationWorkflow $workflow, CarbonInterface $now): bool
@@ -90,5 +96,12 @@ class WorkflowSchedule
 
         return ((int) $now->hour > $targetHour)
             || ((int) $now->hour === $targetHour && (int) $now->minute >= $targetMinute);
+    }
+
+    private function resolveLastRanAt(AutomationWorkflow $workflow): ?CarbonInterface
+    {
+        $lastRanAt = $workflow->getAttribute('last_ran_at');
+
+        return $lastRanAt instanceof CarbonInterface ? $lastRanAt : null;
     }
 }

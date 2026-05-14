@@ -12,7 +12,7 @@ use Laravel\Ai\Prompts\AgentPrompt;
 
 class TokenBudget
 {
-    public function handle($prompt, Closure $next)
+    public function handle(mixed $prompt, Closure $next): mixed
     {
         $tenantId = app(TenantContext::class)->id();
         if ($tenantId !== null) {

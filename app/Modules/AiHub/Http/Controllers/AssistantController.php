@@ -2,6 +2,7 @@
 
 namespace App\Modules\AiHub\Http\Controllers;
 
+use App\Core\Ai\BaseTenantAgent;
 use App\Core\Ai\Exceptions\PendingApprovalException;
 use App\Core\Ai\ModuleAgentRegistry;
 use App\Modules\AiHub\Ai\Agents\TenantAssistantAgent;
@@ -11,7 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Responses\StreamedAgentResponse;
 
 class AssistantController
@@ -61,13 +61,13 @@ class AssistantController
                     ->stream($validated['message'])
                     ->then(function (StreamedAgentResponse $response) use ($run): void {
                         $run->forceFill([
-                            'status' => 'completed',
-                            'output' => [
-                                'text' => $response->text,
-                                'usage' => $response->usage?->toArray(),
-                                'conversation_id' => $response->conversationId,
-                                'invocation_id' => $response->invocationId,
-                            ],
+                                'status' => 'completed',
+                                'output' => [
+                                    'text' => $response->text,
+                                    'usage' => $response->usage->toArray(),
+                                    'conversation_id' => $response->conversationId,
+                                    'invocation_id' => $response->invocationId,
+                                ],
                         ])->save();
                     })
                     ->usingVercelDataProtocol();
@@ -79,7 +79,7 @@ class AssistantController
                 'status' => 'completed',
                 'output' => [
                     'text' => $response->text,
-                    'usage' => $response->usage?->toArray(),
+                    'usage' => $response->usage->toArray(),
                     'conversation_id' => $response->conversationId,
                     'invocation_id' => $response->invocationId,
                 ],
@@ -89,7 +89,7 @@ class AssistantController
                 'reply' => $response->text,
                 'agent' => $agent::class,
                 'conversation_id' => $response->conversationId,
-                'usage' => $response->usage?->toArray(),
+                'usage' => $response->usage->toArray(),
                 'invocation_id' => $response->invocationId,
             ]);
         } catch (PendingApprovalException $exception) {
@@ -105,7 +105,7 @@ class AssistantController
         }
     }
 
-    private function resolveAgent(?string $requested, ModuleAgentRegistry $registry): Agent
+    private function resolveAgent(?string $requested, ModuleAgentRegistry $registry): BaseTenantAgent
     {
         $available = collect($registry->agents())->values();
         $class = $requested ?: TenantAssistantAgent::class;
@@ -118,7 +118,7 @@ class AssistantController
 
         $agent = app($class);
 
-        abort_unless($agent instanceof Agent, 422, 'Requested agent does not implement Laravel\\Ai\\Contracts\\Agent.');
+        abort_unless($agent instanceof BaseTenantAgent, 422, 'Requested agent must extend App\\Core\\Ai\\BaseTenantAgent.');
 
         return $agent;
     }

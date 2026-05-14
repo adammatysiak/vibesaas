@@ -15,6 +15,9 @@ class Ticket extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return HasMany<TicketSla, $this>
+     */
     public function slas(): HasMany
     {
         return $this->hasMany(TicketSla::class);

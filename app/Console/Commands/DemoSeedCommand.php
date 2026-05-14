@@ -200,7 +200,11 @@ class DemoSeedCommand extends Command
                 ->where('tenant_id', $tenantId)
                 ->where('meter', $event)
                 ->get()
-                ->contains(fn (UsageEvent $usage): bool => ($usage->metadata['source'] ?? null) === 'demo_seed');
+                ->contains(function (UsageEvent $usage): bool {
+                    $metadata = $usage->getAttribute('metadata');
+
+                    return is_array($metadata) && ($metadata['source'] ?? null) === 'demo_seed';
+                });
 
             if (! $alreadySeeded) {
                 $meter->record($event, $quantity, ['source' => 'demo_seed']);

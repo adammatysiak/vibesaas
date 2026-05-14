@@ -3,12 +3,15 @@
 namespace App\Modules\CustomFields\Services;
 
 use App\Modules\CustomFields\Models\CustomFieldDefinition;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Factory as ValidatorFactory;
 
 class CustomFieldManager
 {
+    /**
+     * @param list<string> $rules
+     */
     public function define(
         string $entity,
         string $key,
@@ -29,14 +32,17 @@ class CustomFieldManager
                     'entity' => $entity,
                     'key' => $key,
                     'type' => $type,
-                    'rules' => array_values($rules),
+                    'rules' => $rules,
                     'indexed' => $indexed,
                 ],
             ]
         );
     }
 
-    public function definitionsFor(string $entity, bool $onlyActive = true): Collection
+    /**
+     * @return EloquentCollection<int,CustomFieldDefinition>
+     */
+    public function definitionsFor(string $entity, bool $onlyActive = true): EloquentCollection
     {
         $query = CustomFieldDefinition::query()
             ->where('name', 'like', $this->normalizeEntity($entity).'.%')
@@ -49,6 +55,9 @@ class CustomFieldManager
         return $query->get();
     }
 
+    /**
+     * @return array<string,list<string>>
+     */
     public function rulesFor(string $entity): array
     {
         return $this->definitionsFor($entity)
@@ -63,6 +72,10 @@ class CustomFieldManager
             ->all();
     }
 
+    /**
+     * @param array<string,mixed> $customFields
+     * @return array<string,mixed>
+     */
     public function validate(string|Model $entity, array $customFields): array
     {
         $entityName = $entity instanceof Model ? $entity->getTable() : $entity;
@@ -71,6 +84,10 @@ class CustomFieldManager
         return app(ValidatorFactory::class)->make($customFields, $rules)->validate();
     }
 
+    /**
+     * @param array<string,mixed> $customFields
+     * @return array<string,mixed>
+     */
     public function indexedPayload(string|Model $entity, array $customFields): array
     {
         $entityName = $entity instanceof Model ? $entity->getTable() : $entity;

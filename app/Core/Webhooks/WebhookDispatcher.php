@@ -21,6 +21,7 @@ class WebhookDispatcher
     ) {}
 
     /**
+     * @param array<string,mixed> $payload
      * @return list<WebhookDelivery>
      */
     public function dispatch(string $event, array $payload, ?string $tenantId = null): array
@@ -28,11 +29,11 @@ class WebhookDispatcher
         $body = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return collect($this->registry->enabledFor($event))
-            ->filter(fn ($endpoint) => $tenantId === null || $endpoint->tenant_id === $tenantId)
+            ->filter(fn ($endpoint) => $tenantId === null || (string) $endpoint->getAttribute('tenant_id') === $tenantId)
             ->map(function ($endpoint) use ($event, $payload, $body) {
                 $secret = $endpoint->data['secret'] ?? '';
                 $delivery = WebhookDelivery::query()->create([
-                    'tenant_id' => $endpoint->tenant_id,
+                    'tenant_id' => $endpoint->getAttribute('tenant_id'),
                     'endpoint_id' => $endpoint->id,
                     'event' => $event,
                     'payload' => $payload,

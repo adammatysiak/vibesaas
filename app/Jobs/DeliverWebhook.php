@@ -30,7 +30,8 @@ class DeliverWebhook implements ShouldQueue
         }
 
         $endpoint = $delivery->endpoint()->withoutGlobalScopes()->first();
-        $url = $endpoint?->data['url'] ?? null;
+        $endpointData = $endpoint?->getAttribute('data');
+        $url = is_array($endpointData) ? ($endpointData['url'] ?? null) : null;
         if (! $url) {
             $delivery->forceFill(['status' => 'dead', 'last_error' => 'endpoint url missing'])->save();
 

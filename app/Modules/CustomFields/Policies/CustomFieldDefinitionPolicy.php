@@ -14,7 +14,7 @@ class CustomFieldDefinitionPolicy
 
     public function view(User $user, CustomFieldDefinition $definition): bool
     {
-        return $this->viewAny($user) && $definition->tenant_id === $user->tenant_id;
+        return $this->viewAny($user) && (string) $definition->getAttribute('tenant_id') === (string) $user->tenant_id;
     }
 
     public function create(User $user): bool
@@ -24,7 +24,7 @@ class CustomFieldDefinitionPolicy
 
     public function update(User $user, CustomFieldDefinition $definition): bool
     {
-        return $this->create($user) && $definition->tenant_id === $user->tenant_id;
+        return $this->create($user) && (string) $definition->getAttribute('tenant_id') === (string) $user->tenant_id;
     }
 
     public function delete(User $user, CustomFieldDefinition $definition): bool
@@ -32,4 +32,3 @@ class CustomFieldDefinitionPolicy
         return $this->update($user, $definition);
     }
 }
-

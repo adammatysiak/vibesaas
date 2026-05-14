@@ -15,11 +15,17 @@ class Product extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return HasMany<ProductVariant, $this>
+     */
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class);
     }
 
+    /**
+     * @return HasMany<ProductPrice, $this>
+     */
     public function prices(): HasMany
     {
         return $this->hasMany(ProductPrice::class);

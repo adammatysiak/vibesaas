@@ -14,6 +14,9 @@ class PromptAgentAction implements WorkflowAction
         private readonly bool $queued = true,
     ) {}
 
+    /**
+     * @param array<string,mixed> $context
+     */
     public function handle(array $context = []): mixed
     {
         $prompt = strtr($this->prompt, $this->replacements($context));
@@ -24,6 +27,7 @@ class PromptAgentAction implements WorkflowAction
     }
 
     /**
+     * @param array<string,mixed> $context
      * @return array<string, string>
      */
     private function replacements(array $context): array

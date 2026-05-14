@@ -6,6 +6,9 @@ use App\Modules\Webhooks\Models\WebhookEndpoint;
 
 class WebhookRegistry
 {
+    /**
+     * @return list<WebhookEndpoint>
+     */
     public function enabledFor(string $event): array
     {
         return WebhookEndpoint::query()

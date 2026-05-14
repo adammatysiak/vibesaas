@@ -35,7 +35,8 @@ class TenantInvitationService
             return null;
         }
 
-        if ($invitation->expires_at !== null && $invitation->expires_at->isPast()) {
+        $expiresAt = $invitation->getAttribute('expires_at');
+        if ($expiresAt instanceof \DateTimeInterface && $expiresAt < now()) {
             return null;
         }
 

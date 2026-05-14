@@ -15,11 +15,17 @@ class Warehouse extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return HasMany<Stock, $this>
+     */
     public function stocks(): HasMany
     {
         return $this->hasMany(Stock::class);
     }
 
+    /**
+     * @return HasMany<StockMovement, $this>
+     */
     public function movements(): HasMany
     {
         return $this->hasMany(StockMovement::class);

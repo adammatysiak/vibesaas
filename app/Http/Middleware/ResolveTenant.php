@@ -9,6 +9,7 @@ use App\Core\Tenancy\TenantContext;
 use App\Modules\Directory\Models\Tenant;
 use Closure;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class ResolveTenant
 {
@@ -19,7 +20,7 @@ class ResolveTenant
         private readonly SentryContext $sentry,
     ) {}
 
-    public function handle(Request $request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
         $base = config('vibesaas.tenant_domain', 'localhost');

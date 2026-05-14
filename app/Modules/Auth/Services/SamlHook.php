@@ -9,6 +9,9 @@ class SamlHook
         return (bool) config('services.saml.enabled', false);
     }
 
+    /**
+     * @return array{enabled:bool,entity_id:mixed,sso_url:mixed}
+     */
     public function metadata(): array
     {
         return [

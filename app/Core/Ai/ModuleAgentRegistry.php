@@ -8,16 +8,28 @@ use Symfony\Component\Finder\Finder;
 
 class ModuleAgentRegistry
 {
+    /**
+     * @return list<class-string<Agent>>
+     */
     public function agents(): array
     {
         return $this->classes('Ai/Agents', Agent::class);
     }
 
+    /**
+     * @return list<class-string<Tool>>
+     */
     public function tools(): array
     {
         return $this->classes('Ai/Tools', Tool::class);
     }
 
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $contract
+     * @return list<class-string<T>>
+     */
     private function classes(string $suffix, string $contract): array
     {
         $base = app_path('Modules');
@@ -32,7 +44,7 @@ class ModuleAgentRegistry
             ->filter(fn (\SplFileInfo $file): bool => str_contains($file->getPathname(), $suffixPath));
 
         return collect(iterator_to_array($files))
-            ->map(function ($file) use ($base): string {
+            ->map(function (\SplFileInfo $file) use ($base): string {
                 $relative = str_replace([$base.DIRECTORY_SEPARATOR, '.php'], '', $file->getRealPath() ?: '');
 
                 return 'App\\Modules\\'.ltrim(str_replace(['/', '\\'], '\\', $relative), '\\');

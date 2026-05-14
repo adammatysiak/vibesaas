@@ -4,6 +4,10 @@ namespace App\Modules\Shipping\Services;
 
 class EasyPostCarrierAdapter implements CarrierAdapter
 {
+    /**
+     * @param array<string,mixed> $shipment
+     * @return array<string,mixed>
+     */
     public function quote(array $shipment): array
     {
         return [
@@ -14,6 +18,10 @@ class EasyPostCarrierAdapter implements CarrierAdapter
         ];
     }
 
+    /**
+     * @param array<string,mixed> $shipment
+     * @return array<string,mixed>
+     */
     public function label(array $shipment): array
     {
         return [

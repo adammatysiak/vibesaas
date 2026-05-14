@@ -12,7 +12,7 @@ class BillingPortalController
         $user = $request->user();
 
         abort_if($user === null, 401);
-        abort_if(! method_exists($user, 'hasStripeId') || ! $user->hasStripeId(), 422, 'Stripe customer is missing.');
+        abort_if(! $user->hasStripeId(), 422, 'Stripe customer is missing.');
 
         $payload = $request->validate([
             'return_url' => ['nullable', 'url'],

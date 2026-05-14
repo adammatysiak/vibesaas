@@ -5,7 +5,7 @@ namespace App\Modules\Search\Services;
 use App\Core\Tenancy\TenantContext;
 use App\Modules\CustomFields\Services\CustomFieldManager;
 use App\Modules\Search\Models\EmbeddedDocument;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -15,6 +15,9 @@ class SearchIndexer
 {
     public function __construct(private readonly CustomFieldManager $customFields) {}
 
+    /**
+     * @param array<string,mixed> $metadata
+     */
     public function index(Model $model, string $content, array $metadata = [], bool $generateEmbedding = false): EmbeddedDocument
     {
         $entity = $model->getTable();
@@ -38,6 +41,9 @@ class SearchIndexer
         return $document;
     }
 
+    /**
+     * @param array<string,mixed> $metadata
+     */
     public function indexDocument(
         string $sourceType,
         ?string $sourceId,
@@ -67,7 +73,10 @@ class SearchIndexer
         return $document->fresh() ?? $document;
     }
 
-    public function search(string $query, int $limit = 10): Collection
+    /**
+     * @return EloquentCollection<int, EmbeddedDocument>
+     */
+    public function search(string $query, int $limit = 10): EloquentCollection
     {
         $tenantId = app(TenantContext::class)->id();
 
@@ -92,6 +101,9 @@ class SearchIndexer
             ->get();
     }
 
+    /**
+     * @param array<string,mixed> $fields
+     */
     private function customFieldContext(array $fields): string
     {
         if ($fields === []) {
@@ -121,6 +133,9 @@ class SearchIndexer
             ]);
     }
 
+    /**
+     * @param list<float|int> $embedding
+     */
     private function asVectorLiteral(array $embedding): string
     {
         return '['.collect($embedding)->map(fn (mixed $value): string => (string) ((float) $value))->implode(',').']';

@@ -8,12 +8,11 @@ use Closure;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Ai\Prompts\AgentPrompt;
-use Laravel\Ai\Responses\StreamableAgentResponse;
 use Laravel\Ai\Responses\TextResponse;
 
 class PromptCache
 {
-    public function handle($prompt, Closure $next)
+    public function handle(mixed $prompt, Closure $next): mixed
     {
         if (! $prompt instanceof AgentPrompt) {
             return $next($prompt);
@@ -45,7 +44,6 @@ class PromptCache
 
         if (
             $response instanceof TextResponse
-            && ! $response instanceof StreamableAgentResponse
             && $response->toolCalls->isEmpty()
             && $response->toolResults->isEmpty()
         ) {

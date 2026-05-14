@@ -14,16 +14,25 @@ class Tenant extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return HasMany<Organization, $this>
+     */
     public function organizations(): HasMany
     {
         return $this->hasMany(Organization::class);
     }
 
+    /**
+     * @return HasMany<TenantInvitation, $this>
+     */
     public function invitations(): HasMany
     {
         return $this->hasMany(TenantInvitation::class);
     }
 
+    /**
+     * @return BelongsToMany<User, $this>
+     */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();

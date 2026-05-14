@@ -21,10 +21,11 @@ class MagicLinkController
         ]);
 
         $token = $magicLinks->issue(Str::lower($payload['email']));
+        $expiresAt = $token->getAttribute('expires_at');
 
         $response = [
             'status' => 'queued',
-            'expires_at' => $token->expires_at?->toISOString(),
+            'expires_at' => $expiresAt instanceof \DateTimeInterface ? $expiresAt->format(DATE_ATOM) : null,
         ];
 
         if (app()->environment(['local', 'testing'])) {

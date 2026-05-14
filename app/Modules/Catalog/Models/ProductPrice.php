@@ -15,16 +15,25 @@ class ProductPrice extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return BelongsTo<Product, $this>
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /**
+     * @return BelongsTo<ProductVariant, $this>
+     */
     public function variant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
 
+    /**
+     * @return BelongsTo<CatalogChannel, $this>
+     */
     public function channel(): BelongsTo
     {
         return $this->belongsTo(CatalogChannel::class, 'channel_id');

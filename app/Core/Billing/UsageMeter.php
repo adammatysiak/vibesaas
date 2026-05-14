@@ -7,6 +7,9 @@ use App\Modules\Billing\Models\UsageEvent;
 
 class UsageMeter
 {
+    /**
+     * @param array<string,mixed> $metadata
+     */
     public function record(string $meter, float|int $quantity = 1, array $metadata = []): ?UsageEvent
     {
         $tenantId = app(TenantContext::class)->id() ?? auth()->user()?->tenant_id;

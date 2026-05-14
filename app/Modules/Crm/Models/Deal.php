@@ -15,6 +15,9 @@ class Deal extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return MorphMany<Activity, $this>
+     */
     public function timeline(): MorphMany
     {
         return $this->morphMany(Activity::class, 'subject')->latest('occurred_at');

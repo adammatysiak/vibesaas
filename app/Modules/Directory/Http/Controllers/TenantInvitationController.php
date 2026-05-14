@@ -30,13 +30,14 @@ class TenantInvitationController
             $payload['role'] ?? null,
             $payload['organization_id'] ?? null,
         );
+        $expiresAt = $invitation->getAttribute('expires_at');
 
         $response = [
             'id' => $invitation->getKey(),
             'tenant_id' => $invitation->tenant_id,
             'email' => $invitation->email,
             'role' => $invitation->role,
-            'expires_at' => $invitation->expires_at?->toISOString(),
+            'expires_at' => $expiresAt instanceof \DateTimeInterface ? $expiresAt->format(DATE_ATOM) : null,
         ];
 
         if (app()->environment(['local', 'testing'])) {

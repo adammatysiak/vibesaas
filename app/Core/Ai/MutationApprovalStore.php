@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Auth;
 
 class MutationApprovalStore
 {
+    /**
+     * @param array<string,mixed> $arguments
+     */
     public function stage(string $tool, array $arguments): MutationApprovalModel
     {
         return MutationApprovalModel::query()->create([

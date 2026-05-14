@@ -13,7 +13,7 @@ class RedactPii
 
     private const CREDIT_CARD = '/\b(?:\d[ \-]*?){13,19}\b/';
 
-    public function handle($prompt, Closure $next)
+    public function handle(mixed $prompt, Closure $next): mixed
     {
         if ($prompt instanceof AgentPrompt) {
             $redacted = $this->redact($prompt->prompt);

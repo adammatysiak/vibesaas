@@ -15,6 +15,9 @@ class Activity extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return MorphTo<Model, $this>
+     */
     public function subject(): MorphTo
     {
         return $this->morphTo();

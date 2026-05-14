@@ -13,6 +13,10 @@ use Illuminate\Support\Arr;
  */
 class ConditionEvaluator
 {
+    /**
+     * @param list<array<int,mixed>> $conditions
+     * @param array<string,mixed> $context
+     */
     public function matches(array $conditions, array $context): bool
     {
         foreach ($conditions as $condition) {
@@ -24,6 +28,10 @@ class ConditionEvaluator
         return true;
     }
 
+    /**
+     * @param array<int,mixed> $condition
+     * @param array<string,mixed> $context
+     */
     private function check(array $condition, array $context): bool
     {
         [$path, $op, $expected] = array_pad($condition, 3, null);

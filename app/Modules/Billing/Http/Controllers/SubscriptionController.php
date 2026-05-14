@@ -4,7 +4,6 @@ namespace App\Modules\Billing\Http\Controllers;
 
 use App\Modules\Billing\Models\BillingPlan;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class SubscriptionController
@@ -48,7 +47,7 @@ class SubscriptionController
 
         return response()->json([
             'status' => 'checkout',
-            'url' => $checkout->getTargetUrl(),
+            'url' => $checkout->asStripeCheckoutSession()->url,
         ]);
     }
 

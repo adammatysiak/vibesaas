@@ -14,6 +14,9 @@ class TranslationReview extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return BelongsTo<\App\Models\User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(\App\Models\User::class);

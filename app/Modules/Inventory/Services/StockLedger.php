@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class StockLedger
 {
+    /**
+     * @param array<string,mixed> $data
+     */
     public function record(string $sku, int $quantity, string $reason, array $data = []): StockMovement
     {
         return DB::transaction(function () use ($sku, $quantity, $reason, $data): StockMovement {
@@ -28,7 +31,10 @@ class StockLedger
 
                 $stock->quantity = (int) ($stock->quantity ?? 0) + $quantity;
                 $stock->reserved_quantity = (int) ($stock->reserved_quantity ?? 0);
-                $stock->data = array_merge($stock->data ?? [], data_get($data, 'stock_data', []));
+                $stock->setAttribute('data', array_merge(
+                    (array) $stock->getAttribute('data'),
+                    (array) data_get($data, 'stock_data', [])
+                ));
                 $stock->save();
             }
 

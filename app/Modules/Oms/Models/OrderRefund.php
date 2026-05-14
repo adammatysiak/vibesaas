@@ -14,11 +14,17 @@ class OrderRefund extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return BelongsTo<Order, $this>
+     */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
+    /**
+     * @return BelongsTo<OrderPayment, $this>
+     */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(OrderPayment::class, 'payment_id');

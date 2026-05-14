@@ -8,6 +8,9 @@ use Sentry\State\Scope;
 
 class SentryContext
 {
+    /**
+     * @return array{tenant_id:string|null}
+     */
     public function tags(): array
     {
         return ['tenant_id' => app(TenantContext::class)->id()];

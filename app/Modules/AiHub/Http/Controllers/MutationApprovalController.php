@@ -61,8 +61,14 @@ class MutationApprovalController
         return response()->json(['data' => $this->transform($approval)]);
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private function transform(MutationApproval $approval): array
     {
+        $approvedAt = $approval->getAttribute('approved_at');
+        $createdAt = $approval->getAttribute('created_at');
+
         return [
             'id' => $approval->getKey(),
             'tenant_id' => $approval->tenant_id,
@@ -70,9 +76,8 @@ class MutationApprovalController
             'tool' => $approval->tool,
             'arguments' => $approval->arguments,
             'status' => $approval->status,
-            'approved_at' => $approval->approved_at?->toISOString(),
-            'created_at' => $approval->created_at?->toISOString(),
+            'approved_at' => $approvedAt instanceof \DateTimeInterface ? $approvedAt->format(DATE_ATOM) : null,
+            'created_at' => $createdAt instanceof \DateTimeInterface ? $createdAt->format(DATE_ATOM) : null,
         ];
     }
 }
-

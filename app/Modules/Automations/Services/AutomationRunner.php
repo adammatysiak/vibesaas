@@ -11,6 +11,10 @@ class AutomationRunner
 {
     public function __construct(private readonly WorkflowEngine $engine) {}
 
+    /**
+     * @param array<string,mixed> $context
+     * @return array{skipped:bool,reason?:string,results?:list<array{ok:bool,result:mixed}|array{ok:bool,error:string}>}
+     */
     public function run(AutomationWorkflow $workflow, array $context = []): array
     {
         $run = AiAgentRun::query()->create([
@@ -25,7 +29,7 @@ class AutomationRunner
             $report = $this->engine->runWorkflow($workflow, $context);
 
             $run->forceFill([
-                'status' => ($report['skipped'] ?? false) ? 'skipped' : 'completed',
+                'status' => $report['skipped'] ? 'skipped' : 'completed',
                 'output' => $this->normalizeValue($report),
             ])->save();
 

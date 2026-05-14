@@ -21,6 +21,11 @@ class WorkflowEngine
         private readonly ConditionEvaluator $conditions,
     ) {}
 
+    /**
+     * @param iterable<WorkflowAction> $actions
+     * @param array<string,mixed> $context
+     * @return Collection<int|string, array{ok:bool,result:mixed}|array{ok:bool,error:string}>
+     */
     public function run(iterable $actions, array $context = []): Collection
     {
         return collect($actions)->map(function (WorkflowAction $action) use ($context) {
@@ -32,6 +37,10 @@ class WorkflowEngine
         });
     }
 
+    /**
+     * @param array<string,mixed> $context
+     * @return array{skipped:bool,reason?:string,results?:list<array{ok:bool,result:mixed}|array{ok:bool,error:string}>}
+     */
     public function runWorkflow(AutomationWorkflow $workflow, array $context = []): array
     {
         $definition = $workflow->normalizedDefinition();
@@ -54,6 +63,10 @@ class WorkflowEngine
         return ['skipped' => false, 'results' => $results->all()];
     }
 
+    /**
+     * @param array<string,mixed> $context
+     * @return Collection<int, array{skipped:bool,reason?:string,results?:list<array{ok:bool,result:mixed}|array{ok:bool,error:string}>}>
+     */
     public function trigger(string $event, array $context = [], ?string $tenantId = null): Collection
     {
         $workflows = AutomationWorkflow::query()

@@ -61,6 +61,9 @@ class SearchDocumentController
         return response()->json(['data' => $this->transform($document)], 201);
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private function transform(EmbeddedDocument $document): array
     {
         return [
@@ -75,4 +78,3 @@ class SearchDocumentController
         ];
     }
 }
-

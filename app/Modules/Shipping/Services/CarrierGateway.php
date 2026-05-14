@@ -9,11 +9,19 @@ class CarrierGateway
         private readonly EasyPostCarrierAdapter $easyPost,
     ) {}
 
+    /**
+     * @param array<string,mixed> $shipment
+     * @return array<string,mixed>
+     */
     public function quote(array $shipment): array
     {
         return $this->adapterFor($shipment['carrier'] ?? null)->quote($shipment);
     }
 
+    /**
+     * @param array<string,mixed> $shipment
+     * @return array<string,mixed>
+     */
     public function label(array $shipment): array
     {
         return $this->adapterFor($shipment['carrier'] ?? null)->label($shipment);
@@ -26,6 +34,10 @@ class CarrierGateway
             'easypost' => $this->easyPost,
             default => new class implements CarrierAdapter
             {
+                /**
+                 * @param array<string,mixed> $shipment
+                 * @return array<string,mixed>
+                 */
                 public function quote(array $shipment): array
                 {
                     return [
@@ -36,6 +48,10 @@ class CarrierGateway
                     ];
                 }
 
+                /**
+                 * @param array<string,mixed> $shipment
+                 * @return array<string,mixed>
+                 */
                 public function label(array $shipment): array
                 {
                     return [

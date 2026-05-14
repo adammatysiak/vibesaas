@@ -15,6 +15,9 @@ class ActivityLog extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return Builder<static>
+     */
     public function prunable(): Builder
     {
         $days = max(1, (int) config('vibesaas.audit_retention_days', 365));

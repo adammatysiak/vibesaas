@@ -13,14 +13,20 @@ use InvalidArgumentException;
  */
 class ActionRegistry
 {
-    /** @var array<string, Closure(array):WorkflowAction> */
+    /** @var array<string, Closure(array<string,mixed>):WorkflowAction> */
     private array $factories = [];
 
+    /**
+     * @param Closure(array<string,mixed>):WorkflowAction $factory
+     */
     public function register(string $type, Closure $factory): void
     {
         $this->factories[$type] = $factory;
     }
 
+    /**
+     * @param array<string,mixed> $action
+     */
     public function make(array $action): WorkflowAction
     {
         $type = $action['type'] ?? null;
@@ -31,6 +37,9 @@ class ActionRegistry
         return ($this->factories[$type])($action);
     }
 
+    /**
+     * @return list<string>
+     */
     public function types(): array
     {
         return array_keys($this->factories);

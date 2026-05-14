@@ -8,8 +8,14 @@ use Symfony\Component\Finder\Finder;
 
 class ModuleManager
 {
+    /**
+     * @var Collection<string, ModuleManifest>|null
+     */
     private ?Collection $cached = null;
 
+    /**
+     * @return Collection<string, ModuleManifest>
+     */
     public function all(): Collection
     {
         if ($this->cached !== null) {
@@ -55,6 +61,9 @@ class ModuleManager
         return $file;
     }
 
+    /**
+     * @return Collection<string, ModuleManifest>
+     */
     private function discover(): Collection
     {
         $path = config('vibesaas.modules_path', app_path('Modules'));
@@ -69,6 +78,10 @@ class ModuleManager
             ->keyBy('id');
     }
 
+    /**
+     * @param Collection<string, ModuleManifest> $modules
+     * @return Collection<string, ModuleManifest>
+     */
     private function sort(Collection $modules): Collection
     {
         $sorted = [];
@@ -101,6 +114,16 @@ class ModuleManager
         return collect($sorted);
     }
 
+    /**
+     * @param list<array{
+     *   id:string,
+     *   name:string,
+     *   path:string,
+     *   dependencies?:list<string>,
+     *   capabilities?:array<string,mixed>
+     * }> $cached
+     * @return Collection<string, ModuleManifest>
+     */
     private function hydrate(array $cached): Collection
     {
         return collect($cached)->map(fn (array $row) => new ModuleManifest(

@@ -15,6 +15,9 @@ class StockMovement extends Model
 
     protected $guarded = [];
 
+    /**
+     * @return BelongsTo<Warehouse, $this>
+     */
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);

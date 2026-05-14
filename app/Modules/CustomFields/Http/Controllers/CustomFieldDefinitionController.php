@@ -26,7 +26,7 @@ class CustomFieldDefinitionController
             : CustomFieldDefinition::query()->orderBy('name')->get();
 
         return response()->json([
-            'data' => $definitions->map(fn (CustomFieldDefinition $definition): array => $this->transform($definition)),
+            'data' => $definitions->map(fn ($definition): array => $this->transform($definition))->all(),
         ]);
     }
 
@@ -80,14 +80,17 @@ class CustomFieldDefinitionController
         ]);
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private function transform(CustomFieldDefinition $definition): array
     {
         $data = (array) $definition->getAttribute('data');
 
         return [
             'id' => $definition->getKey(),
-            'name' => $definition->name,
-            'status' => $definition->status,
+            'name' => (string) $definition->getAttribute('name'),
+            'status' => (string) $definition->getAttribute('status'),
             'entity' => data_get($data, 'entity'),
             'key' => data_get($data, 'key'),
             'type' => data_get($data, 'type'),
@@ -96,4 +99,3 @@ class CustomFieldDefinitionController
         ];
     }
 }
-
