@@ -6,15 +6,6 @@ The goal is simple: start with the boring 80% already decided and implemented, t
 
 vibesaas is designed for projects where the client wants code ownership instead of paying per-seat SaaS licenses forever.
 
-## Open-Source Posture
-
-- License: MIT (`LICENSE`)
-- GitHub repository format: `<org>/<name>` (recommended: `vibesaas/vibesaas`)
-- Contribution guide: `CONTRIBUTING.md`
-- Public roadmap: `docs/ROADMAP.md`
-- Release notes: `CHANGELOG.md`
-- Demo assets and walkthrough: `docs/demo.md`
-
 ## Documentation Hub
 
 Start here based on your role:
@@ -23,6 +14,24 @@ Start here based on your role:
 - Developer handbook (features + workflows): `docs/developer-handbook.md`
 - Agent implementation contract: `docs/agent-playbook.md`
 - Architecture and module map: `docs/architecture.md`, `docs/modules.md`
+
+## Onboarding Paths (Start Here)
+
+Pick one path first, then branch out.
+
+| Goal | Start here | Why |
+|---|---|---|
+| Get the app running in minutes (first run) | `docs/install-2min.md` + `scripts/install-2min.sh` / `scripts/install-2min.ps1` | Fastest way to see working tenancy, demo data, and admin UI. |
+| Build a feature in an existing domain | `docs/developer-handbook.md` + `app/Modules/<Name>/docs/spec.md` | Keeps you aligned with the owning module contract and existing architecture. |
+| Add a new domain/module | `php artisan make:module <Name>` (then read generated module docs) | Avoids hand-written scaffolding drift and keeps conventions consistent. |
+| Run production-like services locally | `docker compose up -d postgres redis meilisearch mailpit ollama` | Mirrors infra behavior for queue/search/cache/integration work. |
+
+Recommended first hour:
+
+1. Run 2-minute install and log in as demo admin.
+2. Open `docs/modules.md` and choose the owning module for your change.
+3. Read `.ai/pre-prompt.md` and that module's `docs/spec.md`.
+4. Implement the smallest vertical slice and run `php artisan test`.
 
 ## What You Can Build
 
@@ -176,6 +185,28 @@ routes/
 docs/                   Human documentation
 docker/                 PHP-FPM and Nginx Docker files
 ```
+
+## Spec-Driven Workflow (How To Work Here)
+
+vibesaas is spec-first. Treat specs as implementation contracts, not optional notes.
+
+1. Identify the owning module for the change and read `app/Modules/<Name>/docs/spec.md`.
+2. Update that module spec first (or add a cross-cutting spec in `.ai/specs/YYYY-MM-DD-<topic>.md`).
+3. Generate scaffolding before writing files manually:
+   - `php artisan make:module <Name>`
+   - `php artisan make:module-agent <Module>/<AgentName>`
+   - `php artisan make:module-tool <Module>/<ToolName>`
+   - `php artisan make:workflow <Module> <workflow-name>`
+   - `php artisan make:filament-resource <ResourceName> --module=<Module>`
+4. Keep code inside `app/Modules/<Name>/` unless it is a true shared primitive for `app/Core/`.
+5. Add or update tests with the change (`Ai::fake(...)` for AI tests), then run quality checks.
+
+Definition of done for contributors and coding agents:
+
+- Spec updated.
+- Tenant scope and authorization explicit.
+- AI integration uses `laravel/ai` contracts only.
+- Tests pass locally.
 
 ## Creating Apps on vibesaas
 

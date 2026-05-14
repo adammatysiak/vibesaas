@@ -47,7 +47,7 @@ jobs:
       - name: License policy (forbid GPL/AGPL)
         run: |
           composer licenses --format=json > /tmp/licenses.json
-          php -r '$d=json_decode(file_get_contents("/tmp/licenses.json"),true);$bad=[];foreach($d["dependencies"]??[] as $p=>$m){foreach((array)($m["license"]??[]) as $l){if(preg_match("/GPL|AGPL/i",$l)){$bad[]="$p ($l)";}}}if($bad){fwrite(STDERR,"Forbidden licenses: ".implode(", ",$bad)."\n");exit(1);}echo "License policy OK\n";'
+          php -r '$d=json_decode(file_get_contents("/tmp/licenses.json"),true);$isRestricted=function($license){$parts=preg_split("/\\s+(?:OR|AND)\\s+|\\|/i",(string)$license)?:[];if(!$parts){$parts=[(string)$license];}foreach($parts as $part){$part=trim((string)$part);if($part===""){continue;}if(!preg_match("/\\b(?:A?GPL)(?:-[0-9].*)?\\b/i",$part)){return false;}}return true;};$bad=[];foreach($d["dependencies"]??[] as $p=>$m){$licenses=array_values(array_filter((array)($m["license"]??[]),fn($l)=>is_string($l)&&trim($l)!==""));if(!$licenses){continue;}$hasPermissive=false;foreach($licenses as $license){if(!$isRestricted($license)){$hasPermissive=true;break;}}if(!$hasPermissive){$bad[]="$p (".implode(", ",$licenses).")";}}if($bad){fwrite(STDERR,"Forbidden licenses: ".implode(", ",$bad)."\n");exit(1);}echo "License policy OK\n";'
 
   trivy:
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "vibesaas/vibesaas",
+    "name": "adammatysiak/vibesaas",
     "type": "project",
     "description": "Laravel 13 SaaS vibe-coding boilerplate with modular tenancy, billing, AI agents, automations, and GDPR-ready foundations.",
     "keywords": [
