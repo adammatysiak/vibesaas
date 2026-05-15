@@ -15,5 +15,17 @@
     },
     "types": ["vite/client"]
   },
-  "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "app/Modules/**/Frontend/**/*.tsx"]
+  "include": [
+    "resources/js/**/*.ts",
+    "resources/js/**/*.tsx",
+    "app/Modules/**/Frontend/**/*.ts",
+    "app/Modules/**/Frontend/**/*.tsx"
+  ],
+  "exclude": [
+    "resources/js/**/__tests__/**",
+    "resources/js/**/*.test.ts",
+    "resources/js/**/*.test.tsx",
+    "resources/js/**/*.spec.ts",
+    "resources/js/**/*.spec.tsx"
+  ]
 }
