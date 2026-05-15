@@ -31,7 +31,7 @@ class ActionRegistry
     {
         $type = $action['type'] ?? null;
         if (! is_string($type) || ! isset($this->factories[$type])) {
-            throw new InvalidArgumentException("Unknown workflow action type: {$type}");
+            throw new InvalidArgumentException('Unknown workflow action type: '.(is_scalar($type) ? (string) $type : get_debug_type($type)));
         }
 
         return ($this->factories[$type])($action);

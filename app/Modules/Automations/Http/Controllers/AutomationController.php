@@ -222,7 +222,8 @@ class AutomationController
      */
     private function tokenBudgetPayload(?string $tenantId): array
     {
-        $limit = (int) config('vibesaas.ai_monthly_token_budget', 0);
+        $configuredLimit = config('vibesaas.ai_monthly_token_budget', 0);
+        $limit = is_numeric($configuredLimit) ? (int) $configuredLimit : 0;
         $windowStart = now()->startOfMonth();
 
         $usageByMeter = UsageEvent::query()
@@ -232,7 +233,11 @@ class AutomationController
             ->whereIn('meter', ['ai.tokens.input', 'ai.tokens.output', 'ai.tokens.platform-fallback'])
             ->get(['meter', 'quantity'])
             ->groupBy('meter')
-            ->map(fn ($events): float => (float) $events->sum('quantity'))
+            ->map(function ($events): float {
+                $sum = $events->sum('quantity');
+
+                return is_numeric($sum) ? (float) $sum : 0.0;
+            })
             ->all();
 
         $total = array_sum($usageByMeter);

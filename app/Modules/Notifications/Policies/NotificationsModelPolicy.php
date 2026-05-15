@@ -14,7 +14,7 @@ class NotificationsModelPolicy
 
     public function view(User $user, Model $record): bool
     {
-        return $this->viewAny($user) && (string) $record->getAttribute('tenant_id') === (string) $user->tenant_id;
+        return $this->viewAny($user) && $this->sameTenant($user, $record->getAttribute('tenant_id'));
     }
 
     public function create(User $user): bool
@@ -24,11 +24,22 @@ class NotificationsModelPolicy
 
     public function update(User $user, Model $record): bool
     {
-        return $this->create($user) && (string) $record->getAttribute('tenant_id') === (string) $user->tenant_id;
+        return $this->create($user) && $this->sameTenant($user, $record->getAttribute('tenant_id'));
     }
 
     public function delete(User $user, Model $record): bool
     {
         return $this->update($user, $record);
+    }
+
+    private function sameTenant(User $user, mixed $recordTenantId): bool
+    {
+        $userTenantId = $user->tenant_id;
+
+        if (! is_string($recordTenantId) || $recordTenantId === '' || ! is_string($userTenantId) || $userTenantId === '') {
+            return false;
+        }
+
+        return $recordTenantId === $userTenantId;
     }
 }

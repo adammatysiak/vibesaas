@@ -50,7 +50,7 @@ class WorkflowSchedule
 
     private function isDueHourly(AutomationWorkflow $workflow, CarbonInterface $now): bool
     {
-        $minute = max(0, min(59, (int) data_get($workflow->definition, 'schedule.minute', 0)));
+        $minute = max(0, min(59, $this->intValue(data_get($workflow->definition, 'schedule.minute', 0), 0)));
         if ((int) $now->minute !== $minute) {
             return false;
         }
@@ -73,7 +73,7 @@ class WorkflowSchedule
 
     private function isDueWeekly(AutomationWorkflow $workflow, CarbonInterface $now): bool
     {
-        $weekday = max(1, min(7, (int) data_get($workflow->definition, 'schedule.weekday', 1)));
+        $weekday = max(1, min(7, $this->intValue(data_get($workflow->definition, 'schedule.weekday', 1), 1)));
         if ((int) $now->dayOfWeekIso !== $weekday) {
             return false;
         }
@@ -89,7 +89,8 @@ class WorkflowSchedule
 
     private function isAtOrAfterTime(AutomationWorkflow $workflow, CarbonInterface $now): bool
     {
-        $at = (string) data_get($workflow->definition, 'schedule.at', '00:00');
+        $atRaw = data_get($workflow->definition, 'schedule.at', '00:00');
+        $at = is_string($atRaw) && $atRaw !== '' ? $atRaw : '00:00';
         [$hour, $minute] = array_pad(explode(':', $at), 2, '0');
         $targetHour = max(0, min(23, (int) $hour));
         $targetMinute = max(0, min(59, (int) $minute));
@@ -103,5 +104,10 @@ class WorkflowSchedule
         $lastRanAt = $workflow->getAttribute('last_ran_at');
 
         return $lastRanAt instanceof CarbonInterface ? $lastRanAt : null;
+    }
+
+    private function intValue(mixed $value, int $fallback): int
+    {
+        return is_numeric($value) ? (int) $value : $fallback;
     }
 }

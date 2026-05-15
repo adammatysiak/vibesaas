@@ -21,15 +21,17 @@ class SearchIndexer
     public function index(Model $model, string $content, array $metadata = [], bool $generateEmbedding = false): EmbeddedDocument
     {
         $entity = $model->getTable();
-        $customFields = (array) data_get((array) $model->getAttribute('data'), 'custom_fields', []);
+        $customFields = $this->normalizeAssociativeArray(data_get((array) $model->getAttribute('data'), 'custom_fields', []));
         $validatedCustomFields = $this->customFields->validate($entity, $customFields);
         $indexedCustomFields = $this->customFields->indexedPayload($entity, $validatedCustomFields);
+        $sourceKey = $model->getKey();
+        $sourceId = is_string($sourceKey) || is_int($sourceKey) ? (string) $sourceKey : null;
 
         $content = trim($content."\n".$this->customFieldContext($indexedCustomFields));
 
         $document = $this->indexDocument(
             sourceType: $model::class,
-            sourceId: (string) $model->getKey(),
+            sourceId: $sourceId,
             content: $content,
             metadata: array_merge($metadata, [
                 'entity' => $entity,
@@ -139,6 +141,27 @@ class SearchIndexer
     private function asVectorLiteral(array $embedding): string
     {
         return '['.collect($embedding)->map(fn (mixed $value): string => (string) ((float) $value))->implode(',').']';
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function normalizeAssociativeArray(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($value as $key => $item) {
+            if (! is_string($key)) {
+                continue;
+            }
+
+            $normalized[$key] = $item;
+        }
+
+        return $normalized;
     }
 
     private function syncScoutIndex(EmbeddedDocument $document): void

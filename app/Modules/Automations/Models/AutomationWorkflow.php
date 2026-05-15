@@ -63,10 +63,12 @@ class AutomationWorkflow extends Model
             $agent = $definition['agent'] ?? null;
 
             if (is_string($agent) && $agent !== '') {
+                $prompt = $definition['prompt'] ?? null;
+
                 $actions[] = [
                     'type' => 'agent',
                     'agent' => $agent,
-                    'prompt' => (string) ($definition['prompt'] ?? 'Automation context: {{ context_json }}'),
+                    'prompt' => is_string($prompt) && $prompt !== '' ? $prompt : 'Automation context: {{ context_json }}',
                     'queued' => (bool) ($definition['queued'] ?? true),
                 ];
             }

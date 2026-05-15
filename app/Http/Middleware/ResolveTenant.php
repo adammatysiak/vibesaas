@@ -23,7 +23,8 @@ class ResolveTenant
     public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
-        $base = config('vibesaas.tenant_domain', 'localhost');
+        $baseConfig = config('vibesaas.tenant_domain', 'localhost');
+        $base = is_string($baseConfig) && $baseConfig !== '' ? $baseConfig : 'localhost';
         $slug = str($host)->before('.'.$base)->toString();
         $tenant = null;
 
@@ -40,10 +41,13 @@ class ResolveTenant
             $tenant = Tenant::query()->find($request->user()->tenant_id);
         }
 
+        $tenantKey = $tenant?->getKey();
+        $tenantId = is_string($tenantKey) ? $tenantKey : (is_int($tenantKey) ? (string) $tenantKey : null);
+
         $this->tenants->set($tenant);
-        $this->rls->apply($tenant?->getKey());
+        $this->rls->apply($tenantId);
         app()->setLocale($this->locales->resolve($request));
-        $this->sentry->applyTenantTag($tenant?->getKey());
+        $this->sentry->applyTenantTag($tenantId);
 
         return $next($request);
     }

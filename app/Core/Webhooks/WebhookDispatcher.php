@@ -29,7 +29,15 @@ class WebhookDispatcher
         $body = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return array_values(collect($this->registry->enabledFor($event))
-            ->filter(fn ($endpoint) => $tenantId === null || (string) $endpoint->getAttribute('tenant_id') === $tenantId)
+            ->filter(function ($endpoint) use ($tenantId): bool {
+                if ($tenantId === null) {
+                    return true;
+                }
+
+                $endpointTenantId = $endpoint->getAttribute('tenant_id');
+
+                return is_string($endpointTenantId) && $endpointTenantId === $tenantId;
+            })
             ->map(function ($endpoint) use ($event, $payload, $body) {
                 $secret = $endpoint->data['secret'] ?? '';
                 $delivery = WebhookDelivery::query()->create([

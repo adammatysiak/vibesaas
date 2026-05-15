@@ -20,7 +20,8 @@ class ActivityLog extends Model
      */
     public function prunable(): Builder
     {
-        $days = max(1, (int) config('vibesaas.audit_retention_days', 365));
+        $configuredDays = config('vibesaas.audit_retention_days', 365);
+        $days = max(1, is_numeric($configuredDays) ? (int) $configuredDays : 365);
 
         return static::query()->where('created_at', '<=', now()->subDays($days));
     }

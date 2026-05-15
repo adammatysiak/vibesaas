@@ -15,7 +15,8 @@ class ReportUsageEventsCommand extends Command
 
     public function handle(StripeMeterReporter $reporter): int
     {
-        $limit = max(1, (int) $this->option('limit'));
+        $limitOption = $this->option('limit');
+        $limit = max(1, is_numeric($limitOption) ? (int) $limitOption : 500);
 
         $events = UsageEvent::query()
             ->whereNull('reported_at')
@@ -30,7 +31,9 @@ class ReportUsageEventsCommand extends Command
                 $reporter->report($event);
                 $reported++;
             } catch (Throwable $exception) {
-                $this->error("Failed to report usage event {$event->getKey()}: {$exception->getMessage()}");
+                $eventKey = $event->getKey();
+                $eventId = is_string($eventKey) || is_int($eventKey) ? (string) $eventKey : 'unknown';
+                $this->error("Failed to report usage event {$eventId}: {$exception->getMessage()}");
             }
         }
 

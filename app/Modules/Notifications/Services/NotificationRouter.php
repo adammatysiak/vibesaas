@@ -28,6 +28,9 @@ class NotificationRouter
         return array_values(collect($routes)
             ->filter(function (NotificationRoute $route) use ($channel): bool {
                 $channels = data_get($route->getAttribute('data'), 'channels', []);
+                if (! is_array($channels)) {
+                    return false;
+                }
 
                 return in_array($channel, $channels, true);
             })
@@ -42,7 +45,11 @@ class NotificationRouter
     public function channelsFor(string $event): array
     {
         return array_values(collect($this->routesFor($event))
-            ->flatMap(fn (array $route): array => data_get($route, 'channels', []))
+            ->flatMap(function (array $route): array {
+                $channels = data_get($route, 'channels', []);
+
+                return is_array($channels) ? $channels : [];
+            })
             ->filter(fn (mixed $channel): bool => is_string($channel) && $channel !== '')
             ->unique()
             ->values()

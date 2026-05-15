@@ -41,20 +41,28 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $usernameInput = $request->input(Fortify::username());
+            $username = is_string($usernameInput) ? $usernameInput : '';
+            $ip = $request->ip() ?? 'unknown';
+            $throttleKey = Str::transliterate(Str::lower($username).'|'.$ip);
 
             return Limit::perMinute(5)->by($throttleKey);
         });
 
         RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+            $loginId = $request->session()->get('login.id');
+            $key = is_string($loginId) && $loginId !== '' ? $loginId : 'unknown';
+
+            return Limit::perMinute(5)->by($key);
         });
 
         RateLimiter::for('passkeys', function (Request $request) {
-            $credentialId = $request->input('credential.id');
+            $credentialIdInput = $request->input('credential.id');
+            $credentialId = is_string($credentialIdInput) && $credentialIdInput !== '' ? $credentialIdInput : null;
+            $ip = $request->ip() ?? 'unknown';
 
             return Limit::perMinute(10)->by(
-                ($credentialId ?: $request->session()->getId()).'|'.$request->ip()
+                ($credentialId ?? $request->session()->getId()).'|'.$ip
             );
         });
     }

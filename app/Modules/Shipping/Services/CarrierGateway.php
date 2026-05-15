@@ -15,7 +15,7 @@ class CarrierGateway
      */
     public function quote(array $shipment): array
     {
-        return $this->adapterFor($shipment['carrier'] ?? null)->quote($shipment);
+        return $this->adapterFor($this->resolveCarrier($shipment['carrier'] ?? null))->quote($shipment);
     }
 
     /**
@@ -24,12 +24,14 @@ class CarrierGateway
      */
     public function label(array $shipment): array
     {
-        return $this->adapterFor($shipment['carrier'] ?? null)->label($shipment);
+        return $this->adapterFor($this->resolveCarrier($shipment['carrier'] ?? null))->label($shipment);
     }
 
     private function adapterFor(?string $carrier): CarrierAdapter
     {
-        return match (strtolower((string) $carrier)) {
+        $normalizedCarrier = $carrier === null ? '' : strtolower($carrier);
+
+        return match ($normalizedCarrier) {
             'shippo' => $this->shippo,
             'easypost' => $this->easyPost,
             default => new class implements CarrierAdapter
@@ -63,5 +65,10 @@ class CarrierGateway
                 }
             },
         };
+    }
+
+    private function resolveCarrier(mixed $carrier): ?string
+    {
+        return is_string($carrier) && $carrier !== '' ? $carrier : null;
     }
 }

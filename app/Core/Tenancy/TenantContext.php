@@ -20,7 +20,17 @@ class TenantContext
 
     public function id(): ?string
     {
-        return $this->tenant?->getKey();
+        $key = $this->tenant?->getKey();
+
+        if (is_string($key)) {
+            return $key;
+        }
+
+        if (is_int($key)) {
+            return (string) $key;
+        }
+
+        return null;
     }
 
     public function require(): Tenant

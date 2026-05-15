@@ -64,15 +64,18 @@ class CustomFieldManager
             ->mapWithKeys(function (CustomFieldDefinition $field): array {
                 $data = (array) $field->getAttribute('data');
                 $rules = data_get($data, 'rules', []);
+                $key = data_get($data, 'key');
+                if (! is_string($key) || $key === '') {
+                    return [];
+                }
 
                 return [
-                    (string) data_get($data, 'key') => collect(is_array($rules) ? $rules : [])
+                    $key => collect(is_array($rules) ? $rules : [])
                         ->filter(fn (mixed $rule): bool => is_string($rule))
                         ->values()
                         ->all(),
                 ];
             })
-            ->filter(fn (array $rules, string $key) => $key !== '')
             ->all();
     }
 
@@ -99,9 +102,12 @@ class CustomFieldManager
         return $this->definitionsFor($entityName)
             ->filter(fn (CustomFieldDefinition $field): bool => (bool) data_get($field->getAttribute('data'), 'indexed', false))
             ->mapWithKeys(function (CustomFieldDefinition $field) use ($customFields): array {
-                $key = (string) data_get($field->getAttribute('data'), 'key');
+                $keyValue = data_get($field->getAttribute('data'), 'key');
+                if (! is_string($keyValue) || $keyValue === '') {
+                    return [];
+                }
 
-                return [$key => data_get($customFields, $key)];
+                return [$keyValue => data_get($customFields, $keyValue)];
             })
             ->filter(fn (mixed $value): bool => $value !== null && $value !== '')
             ->all();

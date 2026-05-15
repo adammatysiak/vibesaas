@@ -20,7 +20,7 @@ class ActivityLogger
     private const REDACT_KEYS = ['password', 'token', 'secret', 'api_key', 'authorization', 'cookie'];
 
     /**
-     * @param array<string,mixed> $properties
+     * @param array<mixed,mixed> $properties
      */
     public function log(string $event, array $properties = []): ActivityLog
     {
@@ -105,23 +105,23 @@ class ActivityLogger
     }
 
     /**
-     * @param array<string,mixed> $properties
+     * @param array<mixed,mixed> $properties
      */
     private function chainHash(?string $previousHash, mixed $tenantId, mixed $userId, string $event, array $properties, string $createdAt): string
     {
         return hash('sha256', implode('|', [
-            (string) $previousHash,
-            (string) $tenantId,
-            (string) $userId,
+            $this->stringify($previousHash),
+            $this->stringify($tenantId),
+            $this->stringify($userId),
             $event,
-            json_encode($properties, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            json_encode($properties, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}',
             $createdAt,
         ]));
     }
 
     /**
-     * @param array<string,mixed> $properties
-     * @return array<string,mixed>
+     * @param array<mixed,mixed> $properties
+     * @return array<mixed,mixed>
      */
     private function redact(array $properties): array
     {
@@ -134,5 +134,18 @@ class ActivityLogger
         }
 
         return $properties;
+    }
+
+    private function stringify(mixed $value): string
+    {
+        if ($value === null) {
+            return '';
+        }
+
+        if (is_scalar($value)) {
+            return (string) $value;
+        }
+
+        return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '';
     }
 }

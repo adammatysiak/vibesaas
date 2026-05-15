@@ -47,7 +47,8 @@ class TokenBudget
 
     private function assertWithinBudget(string $tenantId): void
     {
-        $limit = (int) config('vibesaas.ai_monthly_token_budget', 0);
+        $limitConfig = config('vibesaas.ai_monthly_token_budget', 0);
+        $limit = is_numeric($limitConfig) ? (int) $limitConfig : 0;
         if ($limit <= 0) {
             return;
         }

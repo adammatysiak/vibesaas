@@ -35,7 +35,11 @@ class ConditionEvaluator
     private function check(array $condition, array $context): bool
     {
         [$path, $op, $expected] = array_pad($condition, 3, null);
-        $actual = Arr::get($context, (string) $path);
+        if (! is_string($path) || $path === '') {
+            return false;
+        }
+
+        $actual = Arr::get($context, $path);
 
         return match ($op) {
             '=', '==' => $actual == $expected,

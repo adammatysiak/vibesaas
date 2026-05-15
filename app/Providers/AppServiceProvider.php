@@ -17,12 +17,21 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(TenantContext::class);
         $this->app->singleton(EncryptionMap::class);
-        $this->app->singleton(ConversationStore::class, fn () => new TenantConversationStore(
-            config('ai.conversations.connection'),
-            $this->app->make(TenantContext::class),
-        ));
+        $this->app->singleton(ConversationStore::class, function () {
+            $connectionConfig = config('ai.conversations.connection');
+            $connection = is_string($connectionConfig) && $connectionConfig !== '' ? $connectionConfig : null;
 
-        $this->app->singleton(KmsAdapter::class, fn () => new DerivedKeyKmsAdapter((string) config('app.key')));
+            return new TenantConversationStore(
+                $connection,
+                $this->app->make(TenantContext::class),
+            );
+        });
+
+        $this->app->singleton(KmsAdapter::class, function () {
+            $appKey = config('app.key');
+
+            return new DerivedKeyKmsAdapter(is_string($appKey) ? $appKey : '');
+        });
         $this->app->singleton(EncryptionService::class);
     }
 

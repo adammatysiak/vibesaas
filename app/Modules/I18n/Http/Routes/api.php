@@ -7,7 +7,18 @@ use App\Modules\I18n\Services\TranslationReviewService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:sanctum')->prefix('api/i18n')->group(function (): void {
+$resolveLocales = static function (): array {
+    $configured = config('vibesaas.locales', ['en']);
+    if (! is_array($configured)) {
+        return ['en'];
+    }
+
+    $locales = array_values(array_filter($configured, fn (mixed $locale): bool => is_string($locale) && $locale !== ''));
+
+    return $locales !== [] ? $locales : ['en'];
+};
+
+Route::middleware('auth:sanctum')->prefix('api/i18n')->group(function () use ($resolveLocales): void {
     Route::get('/context', function (Request $request, TenantContext $tenants, LocaleResolver $locales) {
         $user = $request->user();
 
@@ -24,14 +35,15 @@ Route::middleware('auth:sanctum')->prefix('api/i18n')->group(function (): void {
         ]);
     })->name('api.i18n.context');
 
-    Route::patch('/me/locale', function (Request $request) {
+    Route::patch('/me/locale', function (Request $request) use ($resolveLocales) {
         $user = $request->user();
 
         abort_if($user === null, 401);
         abort_unless($user->can('i18n.view') || $user->can('i18n.manage'), 403);
 
+        $allowedLocales = $resolveLocales();
         $payload = $request->validate([
-            'locale' => ['required', 'string', 'in:'.implode(',', config('vibesaas.locales', ['en']))],
+            'locale' => ['required', 'string', 'in:'.implode(',', $allowedLocales)],
         ]);
 
         $user->forceFill(['locale' => $payload['locale']])->save();
@@ -40,14 +52,15 @@ Route::middleware('auth:sanctum')->prefix('api/i18n')->group(function (): void {
         return response()->json(['data' => ['locale' => $freshUser->locale]]);
     })->name('api.i18n.me.locale.update');
 
-    Route::patch('/tenant/locale', function (Request $request, TenantContext $tenants) {
+    Route::patch('/tenant/locale', function (Request $request, TenantContext $tenants) use ($resolveLocales) {
         $user = $request->user();
 
         abort_if($user === null, 401);
         abort_unless($user->can('i18n.manage') || $user->can('i18n.translate'), 403);
 
+        $allowedLocales = $resolveLocales();
         $payload = $request->validate([
-            'locale' => ['required', 'string', 'in:'.implode(',', config('vibesaas.locales', ['en']))],
+            'locale' => ['required', 'string', 'in:'.implode(',', $allowedLocales)],
         ]);
 
         $tenant = $tenants->require();
@@ -66,16 +79,17 @@ Route::middleware('auth:sanctum')->prefix('api/i18n')->group(function (): void {
         return TranslationReview::query()->latest('id')->paginate(25);
     })->name('api.i18n.translation-reviews.index');
 
-    Route::post('/translation-reviews', function (Request $request, TranslationReviewService $reviews) {
+    Route::post('/translation-reviews', function (Request $request, TranslationReviewService $reviews) use ($resolveLocales) {
         $user = $request->user();
 
         abort_if($user === null, 401);
         abort_unless($user->can('i18n.manage') || $user->can('i18n.translate'), 403);
 
+        $allowedLocales = $resolveLocales();
         $payload = $request->validate([
-            'source_locale' => ['nullable', 'string', 'in:'.implode(',', config('vibesaas.locales', ['en']))],
+            'source_locale' => ['nullable', 'string', 'in:'.implode(',', $allowedLocales)],
             'target_locales' => ['required', 'array', 'min:1'],
-            'target_locales.*' => ['required', 'string', 'in:'.implode(',', config('vibesaas.locales', ['en']))],
+            'target_locales.*' => ['required', 'string', 'in:'.implode(',', $allowedLocales)],
             'keys' => ['required', 'array', 'min:1'],
             'keys.*' => ['required', 'string'],
         ]);

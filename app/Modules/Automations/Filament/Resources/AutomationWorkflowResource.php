@@ -104,16 +104,19 @@ class AutomationWorkflowResource extends Resource
                     $component->state(
                         collect((array) $state)
                             ->map(function ($condition): array {
-                                if (! is_array($condition)) {
-                                    return ['path' => '', 'operator' => '=', 'value' => null];
-                                }
+                            if (! is_array($condition)) {
+                                return ['path' => '', 'operator' => '=', 'value' => null];
+                            }
 
-                                return [
-                                    'path' => (string) ($condition[0] ?? ''),
-                                    'operator' => (string) ($condition[1] ?? '='),
-                                    'value' => $condition[2] ?? null,
-                                ];
-                            })
+                            $path = $condition[0] ?? '';
+                            $operator = $condition[1] ?? '=';
+
+                            return [
+                                'path' => is_string($path) ? $path : '',
+                                'operator' => is_string($operator) && $operator !== '' ? $operator : '=',
+                                'value' => $condition[2] ?? null,
+                            ];
+                        })
                             ->all()
                     );
                 })

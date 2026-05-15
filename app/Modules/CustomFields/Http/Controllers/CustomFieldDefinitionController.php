@@ -86,11 +86,13 @@ class CustomFieldDefinitionController
     private function transform(CustomFieldDefinition $definition): array
     {
         $data = (array) $definition->getAttribute('data');
+        $name = $definition->getAttribute('name');
+        $status = $definition->getAttribute('status');
 
         return [
             'id' => $definition->getKey(),
-            'name' => (string) $definition->getAttribute('name'),
-            'status' => (string) $definition->getAttribute('status'),
+            'name' => is_string($name) ? $name : '',
+            'status' => is_string($status) ? $status : '',
             'entity' => data_get($data, 'entity'),
             'key' => data_get($data, 'key'),
             'type' => data_get($data, 'type'),

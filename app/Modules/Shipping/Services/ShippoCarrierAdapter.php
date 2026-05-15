@@ -10,10 +10,13 @@ class ShippoCarrierAdapter implements CarrierAdapter
      */
     public function quote(array $shipment): array
     {
+        $declaredValue = $shipment['declared_value'] ?? 0;
+        $baseAmount = is_numeric($declaredValue) ? (float) $declaredValue : 0.0;
+
         return [
             'carrier' => 'shippo',
             'service' => $shipment['service'] ?? 'ground',
-            'amount' => (float) ($shipment['declared_value'] ?? 0) * 0.03 + 5.5,
+            'amount' => $baseAmount * 0.03 + 5.5,
             'currency' => $shipment['currency'] ?? 'USD',
         ];
     }

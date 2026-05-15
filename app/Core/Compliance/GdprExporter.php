@@ -15,9 +15,10 @@ class GdprExporter
      */
     public function export(User $user): array
     {
-        $activityLogs = $this->activityLogs($user->getKey());
-        $consentLogs = $this->consentLogs($user->getKey());
-        $conversations = $this->agentConversations($user->getKey());
+        $userId = $this->normalizeUserId($user->getKey());
+        $activityLogs = $this->activityLogs($userId);
+        $consentLogs = $this->consentLogs($userId);
+        $conversations = $this->agentConversations($userId);
 
         return [
             'user' => $user->only(['id', 'name', 'email', 'created_at']),
@@ -33,7 +34,7 @@ class GdprExporter
                     'title' => $row['title'],
                     'created_at' => $row['created_at'],
                     'updated_at' => $row['updated_at'],
-                    'messages_count' => count($row['messages'] ?? []),
+                    'messages_count' => $this->messageCount($row['messages'] ?? []),
                 ])->values()->all()),
             ],
             'generated_at' => now()->toISOString(),
@@ -122,7 +123,7 @@ class GdprExporter
                 return [
                     'id' => $row->getKey(),
                     'tenant_id' => $row->getAttribute('tenant_id'),
-                    'category' => (string) $row->getAttribute('category'),
+                    'category' => $this->stringValue($row->getAttribute('category')),
                     'granted' => (bool) $row->getAttribute('granted'),
                     'consented_at' => $consentedAt instanceof \DateTimeInterface ? $consentedAt->format(DATE_ATOM) : null,
                     'created_at' => $createdAt instanceof \DateTimeInterface ? $createdAt->format(DATE_ATOM) : null,
@@ -158,7 +159,11 @@ class GdprExporter
                 $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             }
 
-            $value = str_replace('"', '""', (string) $value);
+            if (! is_string($value)) {
+                $value = $value === null ? '' : json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+
+            $value = str_replace('"', '""', $value ?: '');
 
             return "\"{$value}\"";
         };
@@ -175,5 +180,32 @@ class GdprExporter
         }
 
         return implode("\n", $lines)."\n";
+    }
+
+    private function normalizeUserId(mixed $value): int|string
+    {
+        if (is_int($value) || is_string($value)) {
+            return $value;
+        }
+
+        return '';
+    }
+
+    private function messageCount(mixed $messages): int
+    {
+        return is_countable($messages) ? count($messages) : 0;
+    }
+
+    private function stringValue(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (is_scalar($value)) {
+            return (string) $value;
+        }
+
+        return '';
     }
 }

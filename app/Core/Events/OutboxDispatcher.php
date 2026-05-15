@@ -26,6 +26,10 @@ class OutboxDispatcher
 
         $processed = 0;
         foreach ($ids as $id) {
+            if (! is_numeric($id)) {
+                continue;
+            }
+
             $this->dispatchById((int) $id) and $processed++;
         }
 

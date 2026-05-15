@@ -22,7 +22,7 @@ class WorkflowEngine
     ) {}
 
     /**
-     * @param iterable<WorkflowAction> $actions
+     * @param iterable<int|string, WorkflowAction> $actions
      * @param array<string,mixed> $context
      * @return Collection<int|string, array{ok:bool,result:mixed}|array{ok:bool,error:string}>
      */
@@ -44,7 +44,10 @@ class WorkflowEngine
     public function runWorkflow(AutomationWorkflow $workflow, array $context = []): array
     {
         $definition = $workflow->normalizedDefinition();
-        $conditions = array_values(array_filter((array) ($definition['conditions'] ?? []), is_array(...)));
+        $conditions = array_values(array_map(
+            fn (array $condition): array => array_values($condition),
+            array_filter((array) ($definition['conditions'] ?? []), is_array(...))
+        ));
         $actions = (array) ($definition['actions'] ?? []);
 
         if (! $this->conditions->matches($conditions, $context)) {
@@ -55,7 +58,16 @@ class WorkflowEngine
             return ['skipped' => true, 'reason' => 'no_actions'];
         }
 
-        $instances = array_map(fn (array $action) => $this->actions->make($action), $actions);
+        $instances = [];
+        foreach ($actions as $action) {
+            $normalizedAction = $this->normalizeActionDefinition($action);
+            if ($normalizedAction === null) {
+                continue;
+            }
+
+            $instances[] = $this->actions->make($normalizedAction);
+        }
+
         $results = $this->run($instances, $context);
 
         $workflow->forceFill(['last_ran_at' => now()])->save();
@@ -105,6 +117,31 @@ class WorkflowEngine
             return (string) $value;
         }
 
-        return ['object' => $value::class];
+        if (is_object($value)) {
+            return ['object' => $value::class];
+        }
+
+        return ['value' => get_debug_type($value)];
+    }
+
+    /**
+     * @return array<string,mixed>|null
+     */
+    private function normalizeActionDefinition(mixed $action): ?array
+    {
+        if (! is_array($action)) {
+            return null;
+        }
+
+        $normalized = [];
+        foreach ($action as $key => $value) {
+            if (! is_string($key)) {
+                continue;
+            }
+
+            $normalized[$key] = $value;
+        }
+
+        return $normalized;
     }
 }

@@ -58,7 +58,9 @@ class AutomationRunner
             return $firstActionAgent['agent'];
         }
 
-        return (string) ($definition['agent'] ?? 'workflow');
+        $agent = $definition['agent'] ?? null;
+
+        return is_string($agent) && $agent !== '' ? $agent : 'workflow';
     }
 
     private function normalizeValue(mixed $value): mixed
@@ -87,6 +89,10 @@ class AutomationRunner
             return (string) $value;
         }
 
-        return ['object' => $value::class];
+        if (is_object($value)) {
+            return ['object' => $value::class];
+        }
+
+        return ['value' => get_debug_type($value)];
     }
 }

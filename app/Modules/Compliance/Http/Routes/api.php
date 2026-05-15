@@ -71,7 +71,8 @@ Route::middleware('auth:sanctum')->prefix('api/compliance')->group(function (): 
         abort_if($user === null, 401);
         abort_unless($user->can('compliance.manage'), 403);
 
-        $days = max(1, (int) config('vibesaas.audit_retention_days', 365));
+        $configuredDays = config('vibesaas.audit_retention_days', 365);
+        $days = max(1, is_numeric($configuredDays) ? (int) $configuredDays : 365);
         $deleted = ActivityLog::query()->where('created_at', '<=', now()->subDays($days))->delete();
 
         return response()->json(['deleted' => $deleted, 'retention_days' => $days]);

@@ -41,7 +41,12 @@ class ComplianceExportCommand extends Command
 
         $zip->addFromString('bundle.json', json_encode($bundle, JSON_PRETTY_PRINT) ?: '{}');
 
-        foreach (($bundle['csv'] ?? []) as $name => $csv) {
+        $csvBundle = $bundle['csv'] ?? [];
+        if (! is_array($csvBundle)) {
+            $csvBundle = [];
+        }
+
+        foreach ($csvBundle as $name => $csv) {
             if (! is_string($name) || ! is_string($csv)) {
                 continue;
             }

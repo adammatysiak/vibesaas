@@ -34,20 +34,24 @@ class TenantProviderResolver
     {
         $credential = $this->credentials($provider);
         if ($credential) {
-            $resolvedProvider = (string) $credential->provider;
+            $credentialProvider = $credential->provider;
+            $resolvedProvider = $credentialProvider !== ''
+                ? $credentialProvider
+                : $this->fallbackProvider($provider);
             $tenantId = app(TenantContext::class)->id();
             $scopedProvider = $tenantId ? "tenant-{$tenantId}-{$resolvedProvider}" : $resolvedProvider;
             $this->applyTenantCredential($resolvedProvider, $scopedProvider, $credential);
+            $defaultModel = $credential->default_model;
 
             return [
                 'provider' => $scopedProvider,
-                'model' => $model ?: (string) ($credential->default_model ?: $this->fallbackModelFor($resolvedProvider)),
+                'model' => $model ?: (is_string($defaultModel) && $defaultModel !== '' ? $defaultModel : $this->fallbackModelFor($resolvedProvider)),
                 'source' => 'tenant',
             ];
         }
 
         if (app()->environment(['local', 'testing'])) {
-            $resolvedProvider = $provider ?: (string) config('vibesaas.local_ai_fallback.provider', config('ai.default', 'ollama'));
+            $resolvedProvider = $this->fallbackProvider($provider, true);
 
             return [
                 'provider' => $resolvedProvider,
@@ -56,7 +60,7 @@ class TenantProviderResolver
             ];
         }
 
-        $resolvedProvider = $provider ?: (string) config('vibesaas.platform_ai_fallback.provider', 'openai');
+        $resolvedProvider = $this->fallbackProvider($provider);
 
         return [
             'provider' => $resolvedProvider,
@@ -67,15 +71,15 @@ class TenantProviderResolver
 
     private function fallbackModelFor(string $provider): string
     {
-        if ($provider === (string) config('vibesaas.local_ai_fallback.provider', 'ollama')) {
-            return (string) config('vibesaas.local_ai_fallback.model', 'llama3.1:8b');
+        if ($provider === $this->fallbackProvider(null, true)) {
+            return $this->configString('vibesaas.local_ai_fallback.model', 'llama3.1:8b');
         }
 
-        if ($provider === (string) config('vibesaas.platform_ai_fallback.provider', 'openai')) {
-            return (string) config('vibesaas.platform_ai_fallback.model', 'gpt-5.5-instant');
+        if ($provider === $this->fallbackProvider(null)) {
+            return $this->configString('vibesaas.platform_ai_fallback.model', 'gpt-5.5-instant');
         }
 
-        return (string) config('vibesaas.platform_ai_fallback.model', 'gpt-5.5-instant');
+        return $this->configString('vibesaas.platform_ai_fallback.model', 'gpt-5.5-instant');
     }
 
     private function applyTenantCredential(string $baseProvider, string $scopedProvider, TenantAiCredential $credential): void
@@ -97,5 +101,23 @@ class TenantProviderResolver
 
         config()->set("ai.providers.{$scopedProvider}", $providerConfig);
         app(AiManager::class)->forgetInstance($scopedProvider);
+    }
+
+    private function fallbackProvider(?string $explicit = null, bool $local = false): string
+    {
+        if (is_string($explicit) && $explicit !== '') {
+            return $explicit;
+        }
+
+        return $local
+            ? $this->configString('vibesaas.local_ai_fallback.provider', $this->configString('ai.default', 'ollama'))
+            : $this->configString('vibesaas.platform_ai_fallback.provider', 'openai');
+    }
+
+    private function configString(string $key, string $fallback): string
+    {
+        $value = config($key, $fallback);
+
+        return is_string($value) && $value !== '' ? $value : $fallback;
     }
 }

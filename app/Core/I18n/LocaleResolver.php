@@ -9,9 +9,23 @@ class LocaleResolver
 {
     public function resolve(Request $request): string
     {
-        $userLocale = $request->user()?->getAttribute('locale');
-        $tenantLocale = app(TenantContext::class)->get()?->getAttribute('default_locale');
+        $queryLocale = $request->query('locale');
+        if (is_string($queryLocale) && $queryLocale !== '') {
+            return $queryLocale;
+        }
 
-        return $request->query('locale') ?? $userLocale ?? $tenantLocale ?? config('vibesaas.default_locale', 'en');
+        $userLocale = $request->user()?->getAttribute('locale');
+        if (is_string($userLocale) && $userLocale !== '') {
+            return $userLocale;
+        }
+
+        $tenantLocale = app(TenantContext::class)->get()?->getAttribute('default_locale');
+        if (is_string($tenantLocale) && $tenantLocale !== '') {
+            return $tenantLocale;
+        }
+
+        $defaultLocale = config('vibesaas.default_locale', 'en');
+
+        return is_string($defaultLocale) && $defaultLocale !== '' ? $defaultLocale : 'en';
     }
 }

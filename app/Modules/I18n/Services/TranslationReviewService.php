@@ -38,7 +38,8 @@ class TranslationReviewService
     public function approve(TranslationReview $review, ?User $reviewer = null): TranslationReview
     {
         $proposals = $review->proposals ?? [];
-        $basePath = (string) config('vibesaas.lang_path', lang_path());
+        $configuredLangPath = config('vibesaas.lang_path', lang_path());
+        $basePath = is_string($configuredLangPath) && $configuredLangPath !== '' ? $configuredLangPath : lang_path();
 
         foreach ($proposals as $locale => $translations) {
             if (! is_string($locale) || ! is_array($translations)) {
@@ -98,14 +99,22 @@ class TranslationReviewService
         if (isset($decoded['translations']) && is_array($decoded['translations'])) {
             $decoded = collect($decoded['translations'])
                 ->filter(fn ($row) => is_array($row) && isset($row['key'], $row['value']))
-                ->mapWithKeys(fn ($row) => [(string) $row['key'] => (string) $row['value']])
+                ->mapWithKeys(function (array $row): array {
+                    $key = $row['key'];
+                    $value = $row['value'];
+                    if (! is_string($key) || ! is_string($value)) {
+                        return [];
+                    }
+
+                    return [$key => $value];
+                })
                 ->all();
         }
 
         $result = [];
         foreach ($source as $key => $fallback) {
             $candidate = $decoded[$key] ?? $fallback;
-            $result[$key] = is_string($candidate) ? $candidate : (string) $fallback;
+            $result[$key] = is_string($candidate) ? $candidate : $fallback;
         }
 
         return $result;

@@ -10,10 +10,13 @@ class EasyPostCarrierAdapter implements CarrierAdapter
      */
     public function quote(array $shipment): array
     {
+        $weight = $shipment['weight_kg'] ?? 1;
+        $weightKg = is_numeric($weight) ? (float) $weight : 1.0;
+
         return [
             'carrier' => 'easypost',
             'service' => $shipment['service'] ?? 'priority',
-            'amount' => (float) ($shipment['weight_kg'] ?? 1) * 1.8 + 4,
+            'amount' => $weightKg * 1.8 + 4,
             'currency' => $shipment['currency'] ?? 'USD',
         ];
     }

@@ -101,13 +101,15 @@ class CredentialController
      */
     private function transform(TenantAiCredential $credential): array
     {
+        $encryptedKey = $credential->getRawOriginal('encrypted_key');
+
         return [
             'id' => $credential->getKey(),
             'tenant_id' => $credential->tenant_id,
             'provider' => $credential->provider,
             'default_model' => $credential->default_model,
             'enabled' => (bool) $credential->enabled,
-            'has_key' => (string) $credential->getRawOriginal('encrypted_key') !== '',
+            'has_key' => is_string($encryptedKey) && $encryptedKey !== '',
             'updated_at' => $credential->updated_at?->toISOString(),
         ];
     }
@@ -125,6 +127,9 @@ class CredentialController
 
         abort_if($tenant === null, 422, 'Tenant context is required.');
 
-        return (string) $tenant->getKey();
+        $tenantId = $tenant->getKey();
+        abort_unless(is_string($tenantId) || is_int($tenantId), 422, 'Tenant id must be scalar.');
+
+        return (string) $tenantId;
     }
 }

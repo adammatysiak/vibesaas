@@ -20,11 +20,13 @@ class TenantController
             ->get()
             ->map(function ($tenant): array {
                 $pivot = $tenant->getRelationValue('pivot');
+                $name = $tenant->getAttribute('name');
+                $slug = $tenant->getAttribute('slug');
 
                 return [
                     'id' => $tenant->getKey(),
-                    'name' => (string) $tenant->getAttribute('name'),
-                    'slug' => (string) $tenant->getAttribute('slug'),
+                    'name' => is_string($name) ? $name : '',
+                    'slug' => is_string($slug) ? $slug : '',
                     'role' => data_get($pivot, 'role'),
                 ];
             });

@@ -15,7 +15,8 @@ class OutboxDrainCommand extends Command
 
     public function handle(OutboxDispatcher $dispatcher): int
     {
-        $limit = (int) $this->option('limit');
+        $limitOption = $this->option('limit');
+        $limit = is_numeric($limitOption) ? (int) $limitOption : 100;
 
         if ($this->option('sync')) {
             $count = $dispatcher->drain($limit);
@@ -32,6 +33,10 @@ class OutboxDrainCommand extends Command
             ->pluck('id');
 
         foreach ($ids as $id) {
+            if (! is_numeric($id)) {
+                continue;
+            }
+
             DrainOutboxEvent::dispatch((int) $id);
         }
 

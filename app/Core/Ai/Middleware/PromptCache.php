@@ -26,7 +26,8 @@ class PromptCache
         $tenantId = app(TenantContext::class)->id() ?? 'platform';
         $hash = hash('sha256', $prompt->prompt.'|'.$prompt->attachments->toJson());
         $key = "ai:cache:{$tenantId}:".$agent::class.":{$prompt->model}:{$hash}";
-        $ttl = (int) config('vibesaas.ai_cache_ttl', 86400);
+        $ttlConfig = config('vibesaas.ai_cache_ttl', 86400);
+        $ttl = is_numeric($ttlConfig) ? (int) $ttlConfig : 86400;
         $cache = $this->cache();
 
         try {
@@ -59,7 +60,8 @@ class PromptCache
 
     private function cache(): Repository
     {
-        $store = config('vibesaas.ai_cache_store', 'redis');
+        $storeConfig = config('vibesaas.ai_cache_store', 'redis');
+        $store = is_string($storeConfig) && $storeConfig !== '' ? $storeConfig : 'redis';
 
         try {
             return Cache::store($store);

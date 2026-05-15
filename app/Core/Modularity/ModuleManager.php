@@ -66,7 +66,8 @@ class ModuleManager
      */
     private function discover(): Collection
     {
-        $path = config('vibesaas.modules_path', app_path('Modules'));
+        $configuredPath = config('vibesaas.modules_path', app_path('Modules'));
+        $path = is_string($configuredPath) && $configuredPath !== '' ? $configuredPath : app_path('Modules');
         if (! is_dir($path)) {
             return collect();
         }

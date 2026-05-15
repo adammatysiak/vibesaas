@@ -20,20 +20,27 @@ class CoreEventsServiceProvider extends ServiceProvider
         $this->app->singleton(ActionRegistry::class, function ($app) {
             $registry = new ActionRegistry;
 
-            $registry->register('webhook', fn (array $action) => new CallWebhookAction(
-                (string) ($action['url'] ?? ''),
-                (string) ($action['secret'] ?? ''),
-            ));
+            $registry->register('webhook', function (array $action): CallWebhookAction {
+                $url = $action['url'] ?? '';
+                $secret = $action['secret'] ?? '';
+
+                return new CallWebhookAction(
+                    is_string($url) ? $url : '',
+                    is_string($secret) ? $secret : '',
+                );
+            });
 
             $registry->register('agent', function (array $action) use ($app) {
-                $class = (string) ($action['agent'] ?? '');
+                $class = $action['agent'] ?? '';
+                $prompt = $action['prompt'] ?? '';
+                $queued = $action['queued'] ?? true;
                 /** @var Agent $agent */
-                $agent = $app->make($class);
+                $agent = $app->make(is_string($class) ? $class : '');
 
                 return new PromptAgentAction(
                     $agent,
-                    (string) ($action['prompt'] ?? ''),
-                    (bool) ($action['queued'] ?? true),
+                    is_string($prompt) ? $prompt : '',
+                    is_bool($queued) ? $queued : true,
                 );
             });
 
