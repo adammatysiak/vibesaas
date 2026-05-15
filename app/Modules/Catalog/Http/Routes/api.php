@@ -19,9 +19,9 @@ Route::middleware('auth:sanctum')->prefix('api/catalog')->group(function (): voi
             'channel_id' => ['nullable', 'integer'],
         ]);
 
-        $product = Product::query()->findOrFail($payload['product_id']);
+        $product = Product::query()->findOrFail((int) $payload['product_id']);
         $variant = isset($payload['variant_id'])
-            ? ProductVariant::query()->findOrFail($payload['variant_id'])
+            ? ProductVariant::query()->findOrFail((int) $payload['variant_id'])
             : null;
 
         $price = $pricing->resolve($product, $variant, $payload['channel_id'] ?? null);

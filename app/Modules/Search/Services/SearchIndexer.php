@@ -134,7 +134,7 @@ class SearchIndexer
     }
 
     /**
-     * @param list<float|int> $embedding
+     * @param array<array-key,float|int> $embedding
      */
     private function asVectorLiteral(array $embedding): string
     {

@@ -37,8 +37,12 @@ abstract class BaseModuleServiceProvider extends ServiceProvider
     protected function modulePath(): string
     {
         $reflector = new \ReflectionClass(static::class);
+        $file = $reflector->getFileName();
+        if (! is_string($file)) {
+            throw new \RuntimeException('Unable to resolve module service provider path.');
+        }
 
-        return dirname($reflector->getFileName());
+        return dirname($file);
     }
 
     protected function registerRoutes(string $base): void

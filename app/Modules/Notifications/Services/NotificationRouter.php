@@ -19,13 +19,13 @@ class NotificationRouter
             ->all();
 
         if ($channel === null) {
-            return array_map(
+            return array_values(array_map(
                 fn (NotificationRoute $route): array => (array) $route->getAttribute('data'),
                 $routes
-            );
+            ));
         }
 
-        return collect($routes)
+        return array_values(collect($routes)
             ->filter(function (NotificationRoute $route) use ($channel): bool {
                 $channels = data_get($route->getAttribute('data'), 'channels', []);
 
@@ -33,7 +33,7 @@ class NotificationRouter
             })
             ->map(fn (NotificationRoute $route): array => (array) $route->getAttribute('data'))
             ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -41,11 +41,11 @@ class NotificationRouter
      */
     public function channelsFor(string $event): array
     {
-        return collect($this->routesFor($event))
+        return array_values(collect($this->routesFor($event))
             ->flatMap(fn (array $route): array => data_get($route, 'channels', []))
             ->filter(fn (mixed $channel): bool => is_string($channel) && $channel !== '')
             ->unique()
             ->values()
-            ->all();
+            ->all());
     }
 }

@@ -29,7 +29,14 @@ class MakeModuleFilamentResourceCommand extends Command
             return self::FAILURE;
         }
 
-        $parts = $this->parseResourceName($this->argument('name'));
+        $resourceNameArgument = $this->argument('name');
+        if (! is_string($resourceNameArgument)) {
+            $this->error('Resource name must be a string.');
+
+            return self::FAILURE;
+        }
+
+        $parts = $this->parseResourceName($resourceNameArgument);
         if ($parts === null) {
             $this->error('Resource name cannot be empty.');
 

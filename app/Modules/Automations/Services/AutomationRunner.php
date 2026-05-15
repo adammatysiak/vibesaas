@@ -13,7 +13,7 @@ class AutomationRunner
 
     /**
      * @param array<string,mixed> $context
-     * @return array{skipped:bool,reason?:string,results?:list<array{ok:bool,result:mixed}|array{ok:bool,error:string}>}
+     * @return array{skipped:bool,reason?:string,results?:array<int,array{ok:bool,result:mixed}|array{ok:bool,error:string}>}
      */
     public function run(AutomationWorkflow $workflow, array $context = []): array
     {

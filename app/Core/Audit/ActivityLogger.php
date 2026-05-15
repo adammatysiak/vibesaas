@@ -75,12 +75,23 @@ class ActivityLogger
             ->cursor();
 
         foreach ($rows as $row) {
+            $rowProperties = $row->getAttribute('properties');
+            $properties = [];
+            if (is_array($rowProperties)) {
+                $properties = $rowProperties;
+            } elseif (is_string($rowProperties)) {
+                $decodedProperties = json_decode($rowProperties, true);
+                if (is_array($decodedProperties)) {
+                    $properties = $decodedProperties;
+                }
+            }
+
             $expected = $this->chainHash(
                 $previousHash,
                 $row->tenant_id,
                 $row->user_id,
                 $row->event,
-                $row->properties ?? [],
+                $properties,
                 $row->created_at->toIso8601String(),
             );
 

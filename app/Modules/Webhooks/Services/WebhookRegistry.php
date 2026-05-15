@@ -11,10 +11,10 @@ class WebhookRegistry
      */
     public function enabledFor(string $event): array
     {
-        return WebhookEndpoint::query()
+        return array_values(WebhookEndpoint::query()
             ->where('status', 'enabled')
             ->whereJsonContains('data->events', $event)
             ->get()
-            ->all();
+            ->all());
     }
 }

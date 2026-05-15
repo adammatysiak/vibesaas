@@ -18,7 +18,7 @@ Route::middleware('auth:sanctum')->prefix('api/oms')->group(function (): void {
         ]);
 
         $payment = isset($payload['payment_id'])
-            ? OrderPayment::query()->where('order_id', $order->id)->findOrFail($payload['payment_id'])
+            ? OrderPayment::query()->where('order_id', $order->id)->findOrFail((int) $payload['payment_id'])
             : null;
 
         $refund = $refunds->issue($order, (float) $payload['amount'], $payment, $payload);

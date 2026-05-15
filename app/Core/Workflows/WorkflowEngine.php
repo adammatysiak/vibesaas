@@ -39,12 +39,12 @@ class WorkflowEngine
 
     /**
      * @param array<string,mixed> $context
-     * @return array{skipped:bool,reason?:string,results?:list<array{ok:bool,result:mixed}|array{ok:bool,error:string}>}
+     * @return array{skipped:bool,reason?:string,results?:array<int,array{ok:bool,result:mixed}|array{ok:bool,error:string}>}
      */
     public function runWorkflow(AutomationWorkflow $workflow, array $context = []): array
     {
         $definition = $workflow->normalizedDefinition();
-        $conditions = (array) ($definition['conditions'] ?? []);
+        $conditions = array_values(array_filter((array) ($definition['conditions'] ?? []), is_array(...)));
         $actions = (array) ($definition['actions'] ?? []);
 
         if (! $this->conditions->matches($conditions, $context)) {
@@ -60,12 +60,12 @@ class WorkflowEngine
 
         $workflow->forceFill(['last_ran_at' => now()])->save();
 
-        return ['skipped' => false, 'results' => $results->all()];
+        return ['skipped' => false, 'results' => $results->values()->all()];
     }
 
     /**
      * @param array<string,mixed> $context
-     * @return Collection<int, array{skipped:bool,reason?:string,results?:list<array{ok:bool,result:mixed}|array{ok:bool,error:string}>}>
+     * @return Collection<int, array{skipped:bool,reason?:string,results?:array<int,array{ok:bool,result:mixed}|array{ok:bool,error:string}>}>
      */
     public function trigger(string $event, array $context = [], ?string $tenantId = null): Collection
     {

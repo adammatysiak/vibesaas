@@ -43,7 +43,7 @@ class ModuleAgentRegistry
             ->in($base)
             ->filter(fn (\SplFileInfo $file): bool => str_contains($file->getPathname(), $suffixPath));
 
-        return collect(iterator_to_array($files))
+        return array_values(collect(iterator_to_array($files))
             ->map(function (\SplFileInfo $file) use ($base): string {
                 $relative = str_replace([$base.DIRECTORY_SEPARATOR, '.php'], '', $file->getRealPath() ?: '');
 
@@ -51,6 +51,6 @@ class ModuleAgentRegistry
             })
             ->filter(fn (string $class) => class_exists($class) && is_subclass_of($class, $contract))
             ->values()
-            ->all();
+            ->all());
     }
 }

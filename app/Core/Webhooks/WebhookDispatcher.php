@@ -21,14 +21,14 @@ class WebhookDispatcher
     ) {}
 
     /**
-     * @param array<string,mixed> $payload
+     * @param array<array-key,mixed> $payload
      * @return list<WebhookDelivery>
      */
     public function dispatch(string $event, array $payload, ?string $tenantId = null): array
     {
         $body = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        return collect($this->registry->enabledFor($event))
+        return array_values(collect($this->registry->enabledFor($event))
             ->filter(fn ($endpoint) => $tenantId === null || (string) $endpoint->getAttribute('tenant_id') === $tenantId)
             ->map(function ($endpoint) use ($event, $payload, $body) {
                 $secret = $endpoint->data['secret'] ?? '';
@@ -46,6 +46,6 @@ class WebhookDispatcher
                 return $delivery;
             })
             ->values()
-            ->all();
+            ->all());
     }
 }

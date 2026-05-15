@@ -34,14 +34,14 @@ class GdprExporter
                     'created_at' => $row['created_at'],
                     'updated_at' => $row['updated_at'],
                     'messages_count' => count($row['messages'] ?? []),
-                ])->all()),
+                ])->values()->all()),
             ],
             'generated_at' => now()->toISOString(),
         ];
     }
 
     /**
-     * @return list<array<string,mixed>>
+     * @return array<int,array<string,mixed>>
      */
     private function agentConversations(int|string $userId): array
     {
@@ -77,7 +77,7 @@ class GdprExporter
     }
 
     /**
-     * @return list<array<string,mixed>>
+     * @return array<int,array<string,mixed>>
      */
     private function activityLogs(int|string $userId): array
     {
@@ -97,11 +97,12 @@ class GdprExporter
                 'properties' => $row->properties,
                 'created_at' => $row->created_at?->toISOString(),
             ])
+            ->values()
             ->all();
     }
 
     /**
-     * @return list<array<string,mixed>>
+     * @return array<int,array<string,mixed>>
      */
     private function consentLogs(int|string $userId): array
     {
@@ -127,11 +128,12 @@ class GdprExporter
                     'created_at' => $createdAt instanceof \DateTimeInterface ? $createdAt->format(DATE_ATOM) : null,
                 ];
             })
+            ->values()
             ->all();
     }
 
     /**
-     * @param list<array<string,mixed>> $rows
+     * @param array<int,array<string,mixed>> $rows
      */
     private function toCsv(array $rows): string
     {

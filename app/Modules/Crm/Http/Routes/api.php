@@ -29,7 +29,7 @@ Route::middleware('auth:sanctum')->prefix('api/crm')->group(function (): void {
         ];
 
         $subjectClass = $subjectMap[$payload['subject_type']];
-        $subject = $subjectClass::query()->findOrFail($payload['subject_id']);
+        $subject = $subjectClass::query()->findOrFail((int) $payload['subject_id']);
         $activity = $timeline->record($subject, $payload['type'], $payload['data'] ?? []);
 
         return response()->json(['data' => $activity], 201);

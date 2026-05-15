@@ -24,9 +24,9 @@ class MutationApproval
         }
 
         $approvalId = $prompt->attachments['approval_id'] ?? null;
-        if ($approvalId !== null) {
+        if (is_int($approvalId) || is_string($approvalId)) {
             $row = MutationApprovalModel::query()->find($approvalId);
-            if ($row && $row->status === 'approved') {
+            if ($row instanceof MutationApprovalModel && $row->status === 'approved') {
                 return $next($prompt);
             }
         }

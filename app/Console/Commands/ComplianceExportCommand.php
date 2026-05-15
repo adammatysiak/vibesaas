@@ -23,7 +23,7 @@ class ComplianceExportCommand extends Command
 
         if (! class_exists(ZipArchive::class)) {
             $jsonPath = $dir."/user-{$user->id}.json";
-            File::put($jsonPath, json_encode($bundle, JSON_PRETTY_PRINT));
+            File::put($jsonPath, json_encode($bundle, JSON_PRETTY_PRINT) ?: '{}');
             $this->warn('ZipArchive extension not available. Wrote JSON fallback only.');
             $this->info("Export written for user {$user->id}: {$jsonPath}");
 

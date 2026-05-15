@@ -12,7 +12,10 @@ class RestoreTenantMiddleware
 {
     public function handle(object $job, Closure $next): mixed
     {
-        if (in_array(TenantAwareJob::class, class_uses_recursive($job), true)) {
+        if (
+            in_array(TenantAwareJob::class, class_uses_recursive($job), true)
+            && method_exists($job, 'restoreTenant')
+        ) {
             $job->restoreTenant();
         }
 

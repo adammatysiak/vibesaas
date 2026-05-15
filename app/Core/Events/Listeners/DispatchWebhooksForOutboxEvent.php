@@ -11,6 +11,6 @@ class DispatchWebhooksForOutboxEvent
 
     public function handle(DomainEventDispatched $event): void
     {
-        $this->dispatcher->dispatch($event->type, $event->payload, $event->tenantId);
+        $this->dispatcher->dispatch($event->type, (array) $event->payload, $event->tenantId);
     }
 }

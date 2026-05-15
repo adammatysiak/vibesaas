@@ -34,10 +34,21 @@ class InboundWebhookRecorder
      */
     public function markProcessed(WebhookInboundEvent $event, string $status = 'processed', array $data = []): WebhookInboundEvent
     {
+        $existingData = [];
+        $rawData = $event->getAttribute('data');
+        if (is_array($rawData)) {
+            $existingData = $rawData;
+        } elseif (is_string($rawData)) {
+            $decodedData = json_decode($rawData, true);
+            if (is_array($decodedData)) {
+                $existingData = $decodedData;
+            }
+        }
+
         $event->update([
             'status' => $status,
             'processed_at' => now(),
-            'data' => array_merge($event->data ?? [], $data),
+            'data' => array_merge($existingData, $data),
         ]);
 
         return $event->refresh();

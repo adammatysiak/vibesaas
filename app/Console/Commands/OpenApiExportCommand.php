@@ -16,7 +16,7 @@ class OpenApiExportCommand extends Command
     {
         $path = base_path($this->argument('path'));
         File::ensureDirectoryExists(dirname($path));
-        File::put($path, json_encode($exporter->export(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        File::put($path, json_encode($exporter->export(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) ?: '{}');
         $this->info("OpenAPI exported to {$path}");
 
         return self::SUCCESS;

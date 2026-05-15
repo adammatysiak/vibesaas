@@ -56,16 +56,20 @@ class CustomFieldManager
     }
 
     /**
-     * @return array<string,list<string>>
+     * @return array<string,array<int,string>>
      */
     public function rulesFor(string $entity): array
     {
         return $this->definitionsFor($entity)
             ->mapWithKeys(function (CustomFieldDefinition $field): array {
                 $data = (array) $field->getAttribute('data');
+                $rules = data_get($data, 'rules', []);
 
                 return [
-                    (string) data_get($data, 'key') => (array) data_get($data, 'rules', []),
+                    (string) data_get($data, 'key') => collect(is_array($rules) ? $rules : [])
+                        ->filter(fn (mixed $rule): bool => is_string($rule))
+                        ->values()
+                        ->all(),
                 ];
             })
             ->filter(fn (array $rules, string $key) => $key !== '')
