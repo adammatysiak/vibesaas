@@ -71,7 +71,7 @@ class TranslationReviewService
             'reviewed_at' => now(),
         ])->save();
 
-        return $review->fresh();
+        return $review->fresh() ?? $review;
     }
 
     /**

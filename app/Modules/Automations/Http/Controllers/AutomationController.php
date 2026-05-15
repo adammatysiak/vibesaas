@@ -123,8 +123,9 @@ class AutomationController
         ]);
 
         $workflow->fill($payload)->save();
+        $freshWorkflow = $workflow->fresh() ?? $workflow;
 
-        return response()->json(['data' => $this->transformWorkflow($workflow->fresh())]);
+        return response()->json(['data' => $this->transformWorkflow($freshWorkflow)]);
     }
 
     public function run(Request $request, AutomationWorkflow $workflow, AutomationRunner $runner): JsonResponse
@@ -142,10 +143,11 @@ class AutomationController
             ['requested_by' => $user->id],
             (array) ($payload['context'] ?? []),
         ));
+        $freshWorkflow = $workflow->fresh() ?? $workflow;
 
         return response()->json([
             'data' => [
-                'workflow' => $this->transformWorkflow($workflow->fresh()),
+                'workflow' => $this->transformWorkflow($freshWorkflow),
                 'report' => $report,
             ],
         ]);

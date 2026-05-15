@@ -35,8 +35,9 @@ Route::middleware('auth:sanctum')->prefix('api/i18n')->group(function (): void {
         ]);
 
         $user->forceFill(['locale' => $payload['locale']])->save();
+        $freshUser = $user->fresh() ?? $user;
 
-        return response()->json(['data' => ['locale' => $user->fresh()->locale]]);
+        return response()->json(['data' => ['locale' => $freshUser->locale]]);
     })->name('api.i18n.me.locale.update');
 
     Route::patch('/tenant/locale', function (Request $request, TenantContext $tenants) {
@@ -51,8 +52,9 @@ Route::middleware('auth:sanctum')->prefix('api/i18n')->group(function (): void {
 
         $tenant = $tenants->require();
         $tenant->forceFill(['default_locale' => $payload['locale']])->save();
+        $freshTenant = $tenant->fresh() ?? $tenant;
 
-        return response()->json(['data' => ['default_locale' => $tenant->fresh()->default_locale]]);
+        return response()->json(['data' => ['default_locale' => $freshTenant->default_locale]]);
     })->name('api.i18n.tenant.locale.update');
 
     Route::get('/translation-reviews', function (Request $request) {

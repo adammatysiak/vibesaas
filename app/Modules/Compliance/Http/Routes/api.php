@@ -48,8 +48,9 @@ Route::middleware('auth:sanctum')->prefix('api/compliance')->group(function (): 
 
         $tenant = $tenants->require();
         $tenant->forceFill(['data_residency' => $payload['data_residency']])->save();
+        $freshTenant = $tenant->fresh() ?? $tenant;
 
-        return response()->json(['data' => ['data_residency' => $tenant->fresh()->data_residency]]);
+        return response()->json(['data' => ['data_residency' => $freshTenant->data_residency]]);
     })->name('api.compliance.tenant.residency.update');
 
     Route::get('/audit/integrity', function (Request $request, TenantContext $tenants, ActivityLogger $audit) {

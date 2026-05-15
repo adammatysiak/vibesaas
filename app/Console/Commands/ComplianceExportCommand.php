@@ -17,7 +17,8 @@ class ComplianceExportCommand extends Command
     public function handle(GdprExporter $exporter): int
     {
         $user = User::query()->findOrFail($this->argument('user'));
-        $dir = base_path($this->option('path'));
+        $pathOption = $this->option('path');
+        $dir = base_path(is_string($pathOption) ? $pathOption : 'storage/app/exports');
         File::ensureDirectoryExists($dir);
         $bundle = $exporter->export($user);
 

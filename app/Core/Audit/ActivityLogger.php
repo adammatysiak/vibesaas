@@ -92,7 +92,7 @@ class ActivityLogger
                 $row->user_id,
                 $row->event,
                 $properties,
-                $row->created_at->toIso8601String(),
+                $row->created_at?->toIso8601String() ?? '',
             );
 
             if ($expected !== $row->hash || $row->previous_hash !== $previousHash) {
