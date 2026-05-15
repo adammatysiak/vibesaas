@@ -14,7 +14,7 @@ class CallWebhookAction implements WorkflowAction
     ) {}
 
     /**
-     * @param array<string,mixed> $context
+     * @param  array<string,mixed>  $context
      */
     public function handle(array $context = []): mixed
     {

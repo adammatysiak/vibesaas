@@ -80,4 +80,3 @@ class TenantConversationStore extends DatabaseConversationStore
         $this->table($table)->where('id', $id)->update(['tenant_id' => $tenantId]);
     }
 }
-

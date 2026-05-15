@@ -32,4 +32,3 @@ class TenantAiCredentialPolicy
         return $this->update($user, $credential);
     }
 }
-

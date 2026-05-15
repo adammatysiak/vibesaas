@@ -21,7 +21,7 @@ class WebhookDispatcher
     ) {}
 
     /**
-     * @param array<array-key,mixed> $payload
+     * @param  array<array-key,mixed>  $payload
      * @return list<WebhookDelivery>
      */
     public function dispatch(string $event, array $payload, ?string $tenantId = null): array

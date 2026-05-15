@@ -20,8 +20,8 @@ use App\Modules\Notifications\Models\NotificationRoute;
 use App\Modules\Oms\Models\Order;
 use App\Modules\Webhooks\Models\WebhookEndpoint;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class DemoSeedCommand extends Command

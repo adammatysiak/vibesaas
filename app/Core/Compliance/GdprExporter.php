@@ -134,7 +134,7 @@ class GdprExporter
     }
 
     /**
-     * @param array<int,array<string,mixed>> $rows
+     * @param  array<int,array<string,mixed>>  $rows
      */
     private function toCsv(array $rows): string
     {

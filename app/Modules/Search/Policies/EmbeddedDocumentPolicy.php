@@ -32,4 +32,3 @@ class EmbeddedDocumentPolicy
         return $this->update($user, $document);
     }
 }
-

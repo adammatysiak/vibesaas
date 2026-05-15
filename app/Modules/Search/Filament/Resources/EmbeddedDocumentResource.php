@@ -4,8 +4,8 @@ namespace App\Modules\Search\Filament\Resources;
 
 use App\Modules\Search\Filament\Resources\EmbeddedDocumentResource\Pages;
 use App\Modules\Search\Models\EmbeddedDocument;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;

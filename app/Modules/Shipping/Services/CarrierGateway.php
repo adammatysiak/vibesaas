@@ -10,7 +10,7 @@ class CarrierGateway
     ) {}
 
     /**
-     * @param array<string,mixed> $shipment
+     * @param  array<string,mixed>  $shipment
      * @return array<string,mixed>
      */
     public function quote(array $shipment): array
@@ -19,7 +19,7 @@ class CarrierGateway
     }
 
     /**
-     * @param array<string,mixed> $shipment
+     * @param  array<string,mixed>  $shipment
      * @return array<string,mixed>
      */
     public function label(array $shipment): array
@@ -37,7 +37,7 @@ class CarrierGateway
             default => new class implements CarrierAdapter
             {
                 /**
-                 * @param array<string,mixed> $shipment
+                 * @param  array<string,mixed>  $shipment
                  * @return array<string,mixed>
                  */
                 public function quote(array $shipment): array
@@ -51,7 +51,7 @@ class CarrierGateway
                 }
 
                 /**
-                 * @param array<string,mixed> $shipment
+                 * @param  array<string,mixed>  $shipment
                  * @return array<string,mixed>
                  */
                 public function label(array $shipment): array

@@ -33,7 +33,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE consent_logs FORCE ROW LEVEL SECURITY');
         DB::statement('DROP POLICY IF EXISTS consent_logs_tenant_isolation ON consent_logs');
         DB::statement(
-            "CREATE POLICY consent_logs_tenant_isolation ON consent_logs "
+            'CREATE POLICY consent_logs_tenant_isolation ON consent_logs '
             ."USING (tenant_id::text = current_setting('app.current_tenant', true)) "
             ."WITH CHECK (tenant_id::text = current_setting('app.current_tenant', true))"
         );

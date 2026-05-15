@@ -8,8 +8,8 @@ use App\Modules\Webhooks\Models\WebhookInboundEvent;
 class InboundWebhookRecorder
 {
     /**
-     * @param array<string,mixed> $payload
-     * @param array<string,mixed> $data
+     * @param  array<string,mixed>  $payload
+     * @param  array<string,mixed>  $data
      */
     public function record(
         string $event,
@@ -30,7 +30,7 @@ class InboundWebhookRecorder
     }
 
     /**
-     * @param array<string,mixed> $data
+     * @param  array<string,mixed>  $data
      */
     public function markProcessed(WebhookInboundEvent $event, string $status = 'processed', array $data = []): WebhookInboundEvent
     {

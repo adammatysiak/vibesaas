@@ -8,7 +8,7 @@ use App\Modules\Billing\Models\UsageEvent;
 class UsageMeter
 {
     /**
-     * @param array<string,mixed> $metadata
+     * @param  array<string,mixed>  $metadata
      */
     public function record(string $meter, float|int $quantity = 1, array $metadata = []): ?UsageEvent
     {

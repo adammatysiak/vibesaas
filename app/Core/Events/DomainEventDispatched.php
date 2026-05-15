@@ -5,7 +5,7 @@ namespace App\Core\Events;
 class DomainEventDispatched
 {
     /**
-     * @param array<int|string,mixed> $payload
+     * @param  array<int|string,mixed>  $payload
      */
     public function __construct(
         public readonly string $type,

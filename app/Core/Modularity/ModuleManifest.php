@@ -5,8 +5,8 @@ namespace App\Core\Modularity;
 class ModuleManifest
 {
     /**
-     * @param list<string> $dependencies
-     * @param array<string,mixed> $capabilities
+     * @param  list<string>  $dependencies
+     * @param  array<string,mixed>  $capabilities
      */
     public function __construct(public readonly string $id, public readonly string $name, public readonly string $path, public readonly array $dependencies = [], public readonly array $capabilities = []) {}
 

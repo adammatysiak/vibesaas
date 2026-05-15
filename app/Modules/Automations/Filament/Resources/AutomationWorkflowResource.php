@@ -6,8 +6,8 @@ use App\Modules\Automations\Filament\Resources\AutomationWorkflowResource\Pages;
 use App\Modules\Automations\Models\AutomationWorkflow;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -104,19 +104,19 @@ class AutomationWorkflowResource extends Resource
                     $component->state(
                         collect((array) $state)
                             ->map(function ($condition): array {
-                            if (! is_array($condition)) {
-                                return ['path' => '', 'operator' => '=', 'value' => null];
-                            }
+                                if (! is_array($condition)) {
+                                    return ['path' => '', 'operator' => '=', 'value' => null];
+                                }
 
-                            $path = $condition[0] ?? '';
-                            $operator = $condition[1] ?? '=';
+                                $path = $condition[0] ?? '';
+                                $operator = $condition[1] ?? '=';
 
-                            return [
-                                'path' => is_string($path) ? $path : '',
-                                'operator' => is_string($operator) && $operator !== '' ? $operator : '=',
-                                'value' => $condition[2] ?? null,
-                            ];
-                        })
+                                return [
+                                    'path' => is_string($path) ? $path : '',
+                                    'operator' => is_string($operator) && $operator !== '' ? $operator : '=',
+                                    'value' => $condition[2] ?? null,
+                                ];
+                            })
                             ->all()
                     );
                 })

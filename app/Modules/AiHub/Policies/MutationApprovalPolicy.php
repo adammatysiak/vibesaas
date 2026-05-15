@@ -22,4 +22,3 @@ class MutationApprovalPolicy
         return $user->can('aihub.manage') && $approval->tenant_id === $user->tenant_id;
     }
 }
-

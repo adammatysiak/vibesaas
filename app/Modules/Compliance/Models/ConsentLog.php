@@ -3,6 +3,7 @@
 namespace App\Modules\Compliance\Models;
 
 use App\Core\Tenancy\BelongsToTenant;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,11 +16,11 @@ class ConsentLog extends Model
     protected $guarded = [];
 
     /**
-     * @return BelongsTo<\App\Models\User, $this>
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class);
+        return $this->belongsTo(User::class);
     }
 
     protected function casts(): array

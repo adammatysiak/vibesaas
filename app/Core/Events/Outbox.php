@@ -7,7 +7,7 @@ use App\Modules\Webhooks\Models\OutboxEvent;
 class Outbox
 {
     /**
-     * @param array<string,mixed> $payload
+     * @param  array<string,mixed>  $payload
      */
     public function record(string $type, array $payload, ?string $tenantId = null): OutboxEvent
     {

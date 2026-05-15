@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 class StockLedger
 {
     /**
-     * @param array<string,mixed> $data
+     * @param  array<string,mixed>  $data
      */
     public function record(string $sku, int $quantity, string $reason, array $data = []): StockMovement
     {

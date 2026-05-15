@@ -22,7 +22,7 @@ class TimelineService
     }
 
     /**
-     * @param array<string,mixed> $data
+     * @param  array<string,mixed>  $data
      */
     public function record(Model $subject, string $type, array $data = []): Activity
     {

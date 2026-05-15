@@ -169,4 +169,3 @@ it('supports registry browsing, approval actions, and assistant replies for step
         'status' => 'completed',
     ]);
 });
-

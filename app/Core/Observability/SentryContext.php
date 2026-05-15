@@ -26,7 +26,7 @@ class SentryContext
     }
 
     /**
-     * @param array<string,mixed> $data
+     * @param  array<string,mixed>  $data
      */
     public function breadcrumb(string $category, string $message, array $data = [], string $level = Breadcrumb::LEVEL_INFO): void
     {

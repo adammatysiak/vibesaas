@@ -17,7 +17,7 @@ class ActionRegistry
     private array $factories = [];
 
     /**
-     * @param Closure(array<string,mixed>):WorkflowAction $factory
+     * @param  Closure(array<string,mixed>):WorkflowAction  $factory
      */
     public function register(string $type, Closure $factory): void
     {
@@ -25,7 +25,7 @@ class ActionRegistry
     }
 
     /**
-     * @param array<string,mixed> $action
+     * @param  array<string,mixed>  $action
      */
     public function make(array $action): WorkflowAction
     {

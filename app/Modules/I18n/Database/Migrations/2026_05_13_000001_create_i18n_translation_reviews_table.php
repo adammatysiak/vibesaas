@@ -35,7 +35,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE i18n_translation_reviews FORCE ROW LEVEL SECURITY');
         DB::statement('DROP POLICY IF EXISTS i18n_translation_reviews_tenant_isolation ON i18n_translation_reviews');
         DB::statement(
-            "CREATE POLICY i18n_translation_reviews_tenant_isolation ON i18n_translation_reviews "
+            'CREATE POLICY i18n_translation_reviews_tenant_isolation ON i18n_translation_reviews '
             ."USING (tenant_id::text = current_setting('app.current_tenant', true)) "
             ."WITH CHECK (tenant_id::text = current_setting('app.current_tenant', true))"
         );

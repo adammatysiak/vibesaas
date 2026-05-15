@@ -143,7 +143,7 @@ it('writes zip bundles through compliance export command', function (): void {
     $this->artisan("compliance:export {$user->id} --path={$outputPath}")
         ->assertSuccessful();
 
-    if (class_exists(\ZipArchive::class)) {
+    if (class_exists(ZipArchive::class)) {
         $zipPath = "{$absolutePath}/user-{$user->id}.zip";
         expect(is_file($zipPath))->toBeTrue();
     } else {

@@ -80,7 +80,7 @@ class ModuleManager
     }
 
     /**
-     * @param Collection<string, ModuleManifest> $modules
+     * @param  Collection<string, ModuleManifest>  $modules
      * @return Collection<string, ModuleManifest>
      */
     private function sort(Collection $modules): Collection

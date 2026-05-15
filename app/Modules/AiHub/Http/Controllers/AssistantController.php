@@ -61,13 +61,13 @@ class AssistantController
                     ->stream($validated['message'])
                     ->then(function (StreamedAgentResponse $response) use ($run): void {
                         $run->forceFill([
-                                'status' => 'completed',
-                                'output' => [
-                                    'text' => $response->text,
-                                    'usage' => $response->usage->toArray(),
-                                    'conversation_id' => $response->conversationId,
-                                    'invocation_id' => $response->invocationId,
-                                ],
+                            'status' => 'completed',
+                            'output' => [
+                                'text' => $response->text,
+                                'usage' => $response->usage->toArray(),
+                                'conversation_id' => $response->conversationId,
+                                'invocation_id' => $response->invocationId,
+                            ],
                         ])->save();
                     })
                     ->usingVercelDataProtocol();

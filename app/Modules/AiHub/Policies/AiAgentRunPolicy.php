@@ -17,4 +17,3 @@ class AiAgentRunPolicy
         return $this->viewAny($user) && $run->tenant_id === $user->tenant_id;
     }
 }
-

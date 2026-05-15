@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\File;
 class TranslationReviewService
 {
     /**
-     * @param array<string,string> $keys
-     * @param list<string> $targetLocales
+     * @param  array<string,string>  $keys
+     * @param  list<string>  $targetLocales
      */
     public function draft(User $user, string $sourceLocale, array $keys, array $targetLocales): TranslationReview
     {
@@ -76,7 +76,7 @@ class TranslationReviewService
     }
 
     /**
-     * @param array<string,string> $keys
+     * @param  array<string,string>  $keys
      */
     private function buildPrompt(string $sourceLocale, string $targetLocale, array $keys): string
     {
@@ -89,7 +89,7 @@ class TranslationReviewService
     }
 
     /**
-     * @param array<string,string> $source
+     * @param  array<string,string>  $source
      * @return array<string,string>
      */
     private function normalizeProposal(string $raw, array $source): array

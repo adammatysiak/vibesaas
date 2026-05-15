@@ -16,7 +16,7 @@ class SearchIndexer
     public function __construct(private readonly CustomFieldManager $customFields) {}
 
     /**
-     * @param array<string,mixed> $metadata
+     * @param  array<string,mixed>  $metadata
      */
     public function index(Model $model, string $content, array $metadata = [], bool $generateEmbedding = false): EmbeddedDocument
     {
@@ -44,7 +44,7 @@ class SearchIndexer
     }
 
     /**
-     * @param array<string,mixed> $metadata
+     * @param  array<string,mixed>  $metadata
      */
     public function indexDocument(
         string $sourceType,
@@ -52,8 +52,7 @@ class SearchIndexer
         string $content,
         array $metadata = [],
         bool $generateEmbedding = false,
-    ): EmbeddedDocument
-    {
+    ): EmbeddedDocument {
         $document = EmbeddedDocument::query()->updateOrCreate(
             [
                 'tenant_id' => app(TenantContext::class)->require()->getKey(),
@@ -104,7 +103,7 @@ class SearchIndexer
     }
 
     /**
-     * @param array<string,mixed> $fields
+     * @param  array<string,mixed>  $fields
      */
     private function customFieldContext(array $fields): string
     {
@@ -136,7 +135,7 @@ class SearchIndexer
     }
 
     /**
-     * @param array<array-key,float|int> $embedding
+     * @param  array<array-key,float|int>  $embedding
      */
     private function asVectorLiteral(array $embedding): string
     {

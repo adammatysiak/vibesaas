@@ -22,8 +22,8 @@ class WorkflowEngine
     ) {}
 
     /**
-     * @param iterable<int|string, WorkflowAction> $actions
-     * @param array<string,mixed> $context
+     * @param  iterable<int|string, WorkflowAction>  $actions
+     * @param  array<string,mixed>  $context
      * @return Collection<int|string, array{ok:bool,result:mixed}|array{ok:bool,error:string}>
      */
     public function run(iterable $actions, array $context = []): Collection
@@ -38,7 +38,7 @@ class WorkflowEngine
     }
 
     /**
-     * @param array<string,mixed> $context
+     * @param  array<string,mixed>  $context
      * @return array{skipped:bool,reason?:string,results?:array<int,array{ok:bool,result:mixed}|array{ok:bool,error:string}>}
      */
     public function runWorkflow(AutomationWorkflow $workflow, array $context = []): array
@@ -76,7 +76,7 @@ class WorkflowEngine
     }
 
     /**
-     * @param array<string,mixed> $context
+     * @param  array<string,mixed>  $context
      * @return Collection<int, array{skipped:bool,reason?:string,results?:array<int,array{ok:bool,result:mixed}|array{ok:bool,error:string}>}>
      */
     public function trigger(string $event, array $context = [], ?string $tenantId = null): Collection

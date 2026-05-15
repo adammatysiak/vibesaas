@@ -15,7 +15,7 @@ class PromptAgentAction implements WorkflowAction
     ) {}
 
     /**
-     * @param array<string,mixed> $context
+     * @param  array<string,mixed>  $context
      */
     public function handle(array $context = []): mixed
     {
@@ -27,7 +27,7 @@ class PromptAgentAction implements WorkflowAction
     }
 
     /**
-     * @param array<string,mixed> $context
+     * @param  array<string,mixed>  $context
      * @return array<string, string>
      */
     private function replacements(array $context): array

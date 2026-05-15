@@ -3,6 +3,7 @@
 namespace App\Modules\Automations\Models;
 
 use App\Core\Tenancy\BelongsToTenant;
+use App\Modules\AiHub\Models\AiAgentRun;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -32,7 +33,7 @@ class AutomationWorkflow extends Model
     }
 
     /**
-     * @param array<array-key,mixed> $definition
+     * @param  array<array-key,mixed>  $definition
      * @return array<array-key,mixed>
      */
     public static function normalizeDefinition(array $definition): array
@@ -88,10 +89,10 @@ class AutomationWorkflow extends Model
     }
 
     /**
-     * @return HasMany<\App\Modules\AiHub\Models\AiAgentRun, $this>
+     * @return HasMany<AiAgentRun, $this>
      */
     public function runs(): HasMany
     {
-        return $this->hasMany(\App\Modules\AiHub\Models\AiAgentRun::class, 'automation_workflow_id');
+        return $this->hasMany(AiAgentRun::class, 'automation_workflow_id');
     }
 }

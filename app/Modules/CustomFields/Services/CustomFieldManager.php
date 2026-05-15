@@ -10,7 +10,7 @@ use Illuminate\Validation\Factory as ValidatorFactory;
 class CustomFieldManager
 {
     /**
-     * @param list<string> $rules
+     * @param  list<string>  $rules
      */
     public function define(
         string $entity,
@@ -19,8 +19,7 @@ class CustomFieldManager
         array $rules = [],
         bool $indexed = false,
         bool $active = true,
-    ): CustomFieldDefinition
-    {
+    ): CustomFieldDefinition {
         $entity = $this->normalizeEntity($entity);
         $key = $this->normalizeKey($key);
 
@@ -80,7 +79,7 @@ class CustomFieldManager
     }
 
     /**
-     * @param array<string,mixed> $customFields
+     * @param  array<string,mixed>  $customFields
      * @return array<string,mixed>
      */
     public function validate(string|Model $entity, array $customFields): array
@@ -92,7 +91,7 @@ class CustomFieldManager
     }
 
     /**
-     * @param array<string,mixed> $customFields
+     * @param  array<string,mixed>  $customFields
      * @return array<string,mixed>
      */
     public function indexedPayload(string|Model $entity, array $customFields): array

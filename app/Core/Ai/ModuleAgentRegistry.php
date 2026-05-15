@@ -27,7 +27,7 @@ class ModuleAgentRegistry
     /**
      * @template T of object
      *
-     * @param class-string<T> $contract
+     * @param  class-string<T>  $contract
      * @return list<class-string<T>>
      */
     private function classes(string $suffix, string $contract): array
