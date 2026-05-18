@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 test('home page renders', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByText('vibesaas')).toBeVisible();
+  const response = await page.goto('/');
+
+  expect(response?.ok()).toBeTruthy();
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Laravel SaaS foundations for bespoke business portals.',
+    }),
+  ).toBeVisible();
 });

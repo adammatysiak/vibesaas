@@ -29,6 +29,8 @@ jobs:
       - run: npm run test:js --if-present
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: mkdir -p database && touch database/database.sqlite
+      - run: php artisan migrate --force
       - run: php artisan serve --host=127.0.0.1 --port=8000 &
       - run: npx playwright test
 
