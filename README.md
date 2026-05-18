@@ -420,9 +420,15 @@ See:
 - `docs/video/README.md`
 - `docs/ROADMAP.md`
 - `CONTRIBUTING.md`
+- `SECURITY.md`
+- `SUPPORT.md`
 - `CHANGELOG.md`
 - `.ai/specs/`
 
 ## License
 
 MIT.
+
+## Need a Vibe-Coded SaaS Build?
+
+If you want a vibe-coded SaaS built with this boilerplate or need other programming services, contact the author at `adam.matysiak[at]gmail.com`.
