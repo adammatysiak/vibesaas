@@ -12,7 +12,7 @@
     "demo:video:gif": "python scripts/render-demo-video.py"
   },
     "devDependencies": {
-        "@playwright/test": "^1.59.1",
+        "@playwright/test": "^1.60.0",
         "@tailwindcss/vite": "^4.0.0",
         "@types/react": "^19.2.14",
         "@types/react-dom": "^19.2.3",
